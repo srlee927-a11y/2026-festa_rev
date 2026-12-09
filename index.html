@@ -6,11 +6,10 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>2026 인재개발 페스타 - 실시간 설문조사 & 대시보드</title>
+  <title>2026년 KRA 인재개발 페스타 설문</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
     @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css");
     body { font-family: "Pretendard", sans-serif; }
@@ -38,21 +37,23 @@
 <body class="bg-slate-100 min-h-screen text-slate-800 flex flex-col">
 
   <!-- 헤더 -->
-  <header class="bg-indigo-900 text-white shadow-lg sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-      <div class="flex items-center gap-3">
-        <div class="bg-indigo-600 p-2 rounded-xl font-black text-xl tracking-wider">2026</div>
-        <div>
-          <h1 class="text-xl font-bold">인재개발 페스타 현장 설문조사</h1>
-          <p id="syncStatus" class="text-xs text-amber-300 font-semibold">● 클라우드 서버 연결 중...</p>
+  <header class="bg-indigo-950 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div class="flex-1">
+        <div class="flex items-center gap-2.5">
+          <span class="bg-indigo-600 px-2.5 py-1 rounded-lg font-black text-xs tracking-wider">KRA</span>
+          <h1 class="text-xl md:text-2xl font-bold tracking-tight">2026년 KRA 인재개발 페스타 설문</h1>
         </div>
+        <p class="text-xs md:text-sm text-indigo-100/90 mt-2 leading-relaxed">
+          안녕하세요. 한국마사회 인재개발부입니다. 동 설문은 임직원 여러분들의 교육 만족도와 수요를 조사하기 위한 설문입니다. 차년도 교육훈련 및 조직문화 프로그램 개선을 위하여 적극적인 참여 부탁드립니다.
+        </p>
+        <p id="syncStatus" class="text-xs text-emerald-300 font-semibold mt-2">● 보안 제출 서버 연결 준비 완료</p>
       </div>
-      <div class="flex items-center gap-3">
-        <label class="bg-indigo-800 hover:bg-indigo-700 text-xs text-indigo-100 px-3 py-2 rounded-lg cursor-pointer transition border border-indigo-700 flex items-center gap-1">
-          <span>📁 사원/부서 엑셀 변경</span>
-          <input type="file" id="excelUpload" accept=".xlsx, .xls, .csv" class="hidden">
-        </label>
-        <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center gap-1">
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openQRModal()" class="bg-indigo-800 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition border border-indigo-700 flex items-center gap-1.5">
+          📱 QR코드 띄우기
+        </button>
+        <button id="headerCsvBtn" onclick="exportCSV()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition shadow flex items-center gap-1.5">
           📊 결과 CSV 다운로드
         </button>
       </div>
@@ -62,136 +63,147 @@
   <!-- 메인 2열 레이아웃 -->
   <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 w-full">
     
-    <!-- 좌측: 설문 참여 구역 (5열) -->
-    <section class="lg:col-span-5 bg-white rounded-2xl shadow-md border border-slate-200/80 p-6 flex flex-col justify-between">
+    <!-- 좌측: 설문 참여 구역 (6열) -->
+    <section class="lg:col-span-6 bg-white rounded-2xl shadow-md border border-slate-200/80 p-6 flex flex-col justify-between">
       <div>
-        <div class="flex justify-between items-center pb-4 mb-4 border-b border-slate-100">
-          <div>
-            <span class="bg-indigo-100 text-indigo-700 text-xs font-bold px-2.5 py-1 rounded-full">현장 & 원격 통합</span>
-            <h2 class="text-xl font-bold mt-1 text-slate-900">설문조사 참여하기</h2>
-          </div>
-          <button onclick="openQRModal()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg font-medium text-slate-700 transition flex items-center gap-1">
-            📱 QR코드 띄우기
-          </button>
+        <div class="pb-4 mb-5 border-b border-slate-100">
+          <span class="bg-indigo-100 text-indigo-700 text-xs font-bold px-2.5 py-1 rounded-full">임직원 설문 참여</span>
+          <h2 class="text-xl font-bold mt-1.5 text-slate-900">설문 응답 작성</h2>
         </div>
 
         <!-- 사원번호 인증 구역 -->
         <div class="bg-slate-50 p-4 rounded-xl mb-6 border border-slate-200">
-          <label class="block text-xs font-bold text-slate-700 mb-1">본인 사원번호 입력 <span class="text-red-500">*필수</span></label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">본인 사원번호 입력 <span class="text-red-500">*필수 (중복참여 방지)</span></label>
           <div class="flex gap-2">
-            <input type="text" id="empInput" onkeydown="if(event.key==='Enter') verifyEmp()" placeholder="사번 입력 (예: 2180036)" class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono">
+            <input type="text" id="empInput" onkeydown="if(event.key==='Enter') verifyEmp()" placeholder="사원번호 입력 (예: 2180036)" class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono">
             <button onclick="verifyEmp()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs px-4 py-2 rounded-lg font-semibold transition">인증</button>
           </div>
           <p id="empStatus" class="text-xs mt-2 font-medium text-slate-500">사원번호를 입력하고 인증 버튼을 눌러주세요.</p>
         </div>
 
         <!-- 설문 문항 구역 -->
-        <div id="surveyForm" class="space-y-6 opacity-50 pointer-events-none transition-all duration-300">
-          <!-- Q1 -->
+        <div id="surveyForm" class="space-y-7 opacity-50 pointer-events-none transition-all duration-300">
+          
+          <!-- 문항 1: 복수선택 (최소 1개 ~ 최대 3개) -->
           <div>
-            <p class="text-sm font-bold text-slate-800 mb-2">Q1. 오늘 행사의 전반적인 만족도는 어떠신가요?</p>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-q="q1" data-val="매우 만족" onclick="selectOption('q1', '매우 만족')" class="option-btn p-3 text-xs font-semibold rounded-xl">😄 매우 만족</button>
-              <button type="button" data-q="q1" data-val="만족" onclick="selectOption('q1', '만족')" class="option-btn p-3 text-xs font-semibold rounded-xl">🙂 만족</button>
-              <button type="button" data-q="q1" data-val="보통" onclick="selectOption('q1', '보통')" class="option-btn p-3 text-xs font-semibold rounded-xl">😐 보통</button>
-              <button type="button" data-q="q1" data-val="아쉬움" onclick="selectOption('q1', '아쉬움')" class="option-btn p-3 text-xs font-semibold rounded-xl">🙁 아쉬움</button>
+            <div class="flex justify-between items-start gap-2 mb-2.5">
+              <p class="text-sm font-bold text-slate-900 leading-snug">
+                1. 2026년 인재개발부에서 진행한 프로그램 중 본인이 참여하고, 만족도가 가장 높았던 프로그램은 무엇입니까? <span class="text-indigo-600">(최소 1개 최대 3개 복수선택 가능)</span>
+              </p>
+              <span id="q1CountBadge" class="shrink-0 text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md border border-indigo-200">0 / 3개</span>
             </div>
-          </div>
-
-          <!-- Q2 -->
-          <div>
-            <p class="text-sm font-bold text-slate-800 mb-2">Q2. 가장 유익했던 세션 분야는 무엇인가요?</p>
             <div class="space-y-2">
-              <button type="button" data-q="q2" data-val="AI & 미래기술" onclick="selectOption('q2', 'AI & 미래기술')" class="option-btn w-full text-left p-3 text-xs font-semibold rounded-xl">🤖 AI & 미래기술 혁신</button>
-              <button type="button" data-q="q2" data-val="조직문화 & 리더십" onclick="selectOption('q2', '조직문화 & 리더십')" class="option-btn w-full text-left p-3 text-xs font-semibold rounded-xl">🤝 조직문화 및 소통 리더십</button>
-              <button type="button" data-q="q2" data-val="직무 역량 강화" onclick="selectOption('q2', '직무 역량 강화')" class="option-btn w-full text-left p-3 text-xs font-semibold rounded-xl">📈 실무 직무 역량 개발</button>
+              <button type="button" data-q="q1" data-val="1) 핵심인재 양성 - 교육파견 및 학위과정 지원" onclick="toggleQ1Option(this)" class="option-btn w-full text-left p-3 text-xs font-medium rounded-xl">1) 핵심인재 양성 - 교육파견 및 학위과정 지원</button>
+              <button type="button" data-q="q1" data-val="2) 핵심인재 양성 - 역량강화 프로젝트" onclick="toggleQ1Option(this)" class="option-btn w-full text-left p-3 text-xs font-medium rounded-xl">2) 핵심인재 양성 - 역량강화 프로젝트</button>
+              <button type="button" data-q="q1" data-val="3) 리더십 교육 - 신입사원 교육, 신임 보직자 교육 등 리더십 교육" onclick="toggleQ1Option(this)" class="option-btn w-full text-left p-3 text-xs font-medium rounded-xl">3) 리더십 교육 - 신입사원 교육, 신임 보직자 교육 등 리더십 교육</button>
+              <button type="button" data-q="q1" data-val="4) 직무교육 - 경력개발 프로그램" onclick="toggleQ1Option(this)" class="option-btn w-full text-left p-3 text-xs font-medium rounded-xl">4) 직무교육 - 경력개발 프로그램</button>
+              <button type="button" data-q="q1" data-val="5) 직무교육 - 외부 직무심화교육, 학습동아리 등 전문교육" onclick="toggleQ1Option(this)" class="option-btn w-full text-left p-3 text-xs font-medium rounded-xl">5) 직무교육 - 외부 직무심화교육, 학습동아리 등 전문교육</button>
+              <button type="button" data-q="q1" data-val="6) 직무교육 - 사내강사 교육, 지사 전문역량 향상교육 등 양성교육" onclick="toggleQ1Option(this)" class="option-btn w-full text-left p-3 text-xs font-medium rounded-xl">6) 직무교육 - 사내강사 교육, 지사 전문역량 향상교육 등 양성교육</button>
+              <button type="button" data-q="q1" data-val="7) 조직문화 - 동료 멘토링, 협업 워크숍 등 협업 활동" onclick="toggleQ1Option(this)" class="option-btn w-full text-left p-3 text-xs font-medium rounded-xl">7) 조직문화 - 동료 멘토링, 협업 워크숍 등 협업 활동</button>
+              <button type="button" data-q="q1" data-val="8) 조직문화 - 가족 체험활동, 미혼직원 프로그램 등 가족친화 활동" onclick="toggleQ1Option(this)" class="option-btn w-full text-left p-3 text-xs font-medium rounded-xl">8) 조직문화 - 가족 체험활동, 미혼직원 프로그램 등 가족친화 활동</button>
+              <button type="button" data-q="q1" data-val="9) 조직문화 - 자기개발 프로그램(외국어, 북러닝, 워케이션 등)" onclick="toggleQ1Option(this)" class="option-btn w-full text-left p-3 text-xs font-medium rounded-xl">9) 조직문화 - 자기개발 프로그램(외국어, 북러닝, 워케이션 등)</button>
             </div>
           </div>
 
-          <!-- Q3 -->
+          <!-- 문항 2: 단일선택 -->
           <div>
-            <p class="text-sm font-bold text-slate-800 mb-2">Q3. 향후 재참여 의향이 있으신가요?</p>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-q="q3" data-val="적극 참여" onclick="selectOption('q3', '적극 참여')" class="option-btn p-3 text-xs font-semibold rounded-xl">👍 적극 참여</button>
-              <button type="button" data-q="q3" data-val="검토 후 결정" onclick="selectOption('q3', '검토 후 결정')" class="option-btn p-3 text-xs font-semibold rounded-xl">🤔 상황 봐서 결정</button>
+            <p class="text-sm font-bold text-slate-900 mb-2.5 leading-snug">
+              2. 2026년도에 강화되었으면 하는 인재육성 전략 및 과제 분야는 무엇입니까?
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" data-q="q2" data-val="1) 핵심인재 양성" onclick="selectQ2Option('1) 핵심인재 양성')" class="option-btn text-left p-3 text-xs font-medium rounded-xl">1) 핵심인재 양성</button>
+              <button type="button" data-q="q2" data-val="2) 리더십 교육" onclick="selectQ2Option('2) 리더십 교육')" class="option-btn text-left p-3 text-xs font-medium rounded-xl">2) 리더십 교육</button>
+              <button type="button" data-q="q2" data-val="3) 직무교육" onclick="selectQ2Option('3) 직무교육')" class="option-btn text-left p-3 text-xs font-medium rounded-xl">3) 직무교육</button>
+              <button type="button" data-q="q2" data-val="4) 조직문화" onclick="selectQ2Option('4) 조직문화')" class="option-btn text-left p-3 text-xs font-medium rounded-xl">4) 조직문화</button>
             </div>
           </div>
+
+          <!-- 문항 3: 주관식 자유 의견 (대시보드 미노출, DB만 저장) -->
+          <div>
+            <label for="q3Input" class="block text-sm font-bold text-slate-900 mb-2 leading-snug">
+              3. 2026년도 교육훈련 프로그램 운영방향에 대한 의견을 자유롭게 작성해주세요.
+            </label>
+            <textarea id="q3Input" rows="4" oninput="checkSubmitEnable()" placeholder="교육훈련 제도, 신규 과정 개설, 운영 방식 등에 대한 소중한 의견을 자유롭게 작성해주세요." class="w-full p-3 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none leading-relaxed"></textarea>
+            <p class="text-[11px] text-slate-400 mt-1">* 작성하신 의견은 외부에 공개되지 않으며 담당 부서 보안 DB에만 안전하게 저장됩니다.</p>
+          </div>
+
         </div>
       </div>
 
       <div class="pt-6 mt-6 border-t border-slate-100">
-        <button id="submitBtn" onclick="submitSurvey()" disabled class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-xl shadow-lg transition">
+        <button id="submitBtn" onclick="submitSurvey()" disabled class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold py-3.5 px-4 rounded-xl shadow-lg transition">
           설문 최종 제출하기
         </button>
       </div>
     </section>
 
-    <!-- 우측: 실시간 대시보드 (7열) -->
-    <section class="lg:col-span-7 bg-white rounded-2xl shadow-md border border-slate-200/80 p-6 flex flex-col">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
-        <div>
-          <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full animate-pulse">● Live 통합 집계중</span>
-          <h2 class="text-xl font-bold mt-1 text-slate-900">실시간 현황 대시보드</h2>
+    <!-- 우측: 관리자 전용 실시간 대시보드 (6열) -->
+    <section class="lg:col-span-6 bg-white rounded-2xl shadow-md border border-slate-200/80 p-6 flex flex-col">
+      
+      <!-- 비로그인 상태: 관리자 잠금 화면 -->
+      <div id="adminLockBox" class="flex-1 flex flex-col items-center justify-center text-center py-10 px-4">
+        <div class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center text-2xl mb-4 border border-indigo-100 shadow-sm">
+          🔒
         </div>
-        
-        <div class="flex bg-slate-100 p-1 rounded-xl">
-          <button id="tab1Btn" onclick="switchTab('results')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white shadow-sm text-indigo-900 transition">문항별 결과</button>
-          <button id="tab2Btn" onclick="switchTab('dept')" class="text-xs font-bold px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 transition">부서별 참여율</button>
+        <h2 class="text-lg font-bold text-slate-900">관리자 전용 설문 현황 대시보드</h2>
+        <p class="text-xs text-slate-500 mt-1.5 max-w-sm leading-relaxed">
+          설문 응답 데이터 보호를 위해 결과 조회 및 CSV 다운로드는<br>인증된 담당 관리자만 열람할 수 있습니다.
+        </p>
+
+        <div class="w-full max-w-xs mt-6 space-y-2.5 text-left bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div id="apiKeyInputWrap" class="hidden">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Firebase 웹 API 키 (최초 1회 입력)</label>
+            <input type="text" id="adminApiKeyInput" placeholder="AIzaSy..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">관리자 이메일</label>
+            <input type="email" id="adminEmailInput" onkeydown="if(event.key==='Enter') adminLogin()" placeholder="admin@kra.co.kr" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">관리자 비밀번호</label>
+            <input type="password" id="adminPwInput" onkeydown="if(event.key==='Enter') adminLogin()" placeholder="비밀번호 입력" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <p id="adminLoginMsg" class="text-[11px] text-red-500 font-medium hidden"></p>
+          <button id="adminLoginBtn" onclick="adminLogin()" class="w-full bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold py-2.5 rounded-xl transition shadow mt-1">
+            관리자 로그인 및 결과 조회
+          </button>
         </div>
       </div>
 
-      <!-- 상단 요약 카드 -->
-      <div class="grid grid-cols-3 gap-3 mb-6">
-        <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100 text-center">
-          <p class="text-xs font-semibold text-indigo-600">총 투표자 수</p>
-          <p id="totalVotes" class="text-2xl font-black text-indigo-900 mt-1">0명</p>
+      <!-- 로그인 완료 상태: 실시간 대시보드 본문 -->
+      <div id="adminDashboardContent" class="hidden flex-1 flex flex-col">
+        <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full animate-pulse">● Live 관리자 실시간 집계</span>
+              <button onclick="adminLogout()" class="text-[11px] text-slate-400 hover:text-slate-600 underline">로그아웃</button>
+            </div>
+            <h2 class="text-xl font-bold mt-1.5 text-slate-900">설문 현황 대시보드</h2>
+          </div>
+          <div class="bg-indigo-50 px-4 py-2.5 rounded-xl border border-indigo-100 text-right">
+            <p class="text-[11px] font-semibold text-indigo-600">총 참여 인원</p>
+            <p id="totalVotes" class="text-2xl font-black text-indigo-900">0명</p>
+          </div>
         </div>
-        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100 text-center">
-          <p class="text-xs font-semibold text-emerald-600">전체 참여율</p>
-          <p id="totalRate" class="text-2xl font-black text-emerald-900 mt-1">0.0%</p>
-        </div>
-        <div class="bg-amber-50 p-4 rounded-xl border border-amber-100 text-center">
-          <p class="text-xs font-semibold text-amber-600">등록 사원수</p>
-          <p id="totalEmpCount" class="text-2xl font-black text-amber-900 mt-1">1,233명</p>
+
+        <!-- 차트 영역 (1번, 2번 문항만 표출) -->
+        <div class="space-y-8 flex-1 overflow-y-auto custom-scrollbar pr-1">
+          <div>
+            <h3 class="text-xs font-bold text-slate-700 mb-2 leading-snug">
+              1. 가장 만족도가 높았던 프로그램 현황 <span class="text-slate-400 font-normal">(복수응답 득표수)</span>
+            </h3>
+            <div class="h-72"><canvas id="chartQ1"></canvas></div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100">
+            <h3 class="text-xs font-bold text-slate-700 mb-2 leading-snug">
+              2. 강화 희망 인재육성 전략 및 과제 분야 현황
+            </h3>
+            <div class="h-56"><canvas id="chartQ2"></canvas></div>
+          </div>
         </div>
       </div>
 
-      <!-- 탭 1: 문항별 결과 (Q1, Q2, Q3 모두 표시) -->
-      <div id="tabResults" class="space-y-6 flex-1 overflow-y-auto custom-scrollbar pr-1">
-        <div>
-          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Q1. 전반적 만족도 현황</h3>
-          <div class="h-40"><canvas id="chartQ1"></canvas></div>
-        </div>
-        <div>
-          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Q2. 유익한 세션 현황</h3>
-          <div class="h-40"><canvas id="chartQ2"></canvas></div>
-        </div>
-        <div>
-          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Q3. 향후 재참여 의향 현황</h3>
-          <div class="h-36"><canvas id="chartQ3"></canvas></div>
-        </div>
-      </div>
-
-      <!-- 탭 2: 부서별 참여율 -->
-      <div id="tabDept" class="hidden space-y-4 flex-1 flex flex-col overflow-hidden">
-        <div class="flex justify-between items-center gap-2">
-          <input type="text" id="deptSearch" oninput="renderDeptTable()" placeholder="부서명 검색 (예: AI기획부)" class="px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 w-52">
-          <span class="text-xs text-slate-400">2.5초마다 자동 동기화</span>
-        </div>
-        <div class="flex-1 overflow-y-auto border border-slate-200 rounded-xl custom-scrollbar">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 text-slate-600 sticky top-0 border-b border-slate-200">
-              <tr>
-                <th class="p-3">부서명 (조직 단위)</th>
-                <th class="p-3 text-center">정원</th>
-                <th class="p-3 text-center">참여인원</th>
-                <th class="p-3 text-right">참여율</th>
-              </tr>
-            </thead>
-            <tbody id="deptTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
-          </table>
-        </div>
-      </div>
     </section>
   </main>
 
@@ -208,101 +220,200 @@
   </div>
 
   <script>
-    var APP_VERSION = "v6";
+    var APP_VERSION = "v8";
     var FIREBASE_DB_URL = "https://fest-ac94a-default-rtdb.firebaseio.com";
-    var RECORDS_ENDPOINT = FIREBASE_DB_URL + "/festa2026_records.json";
+    // ▼ Firebase 프로젝트 설정 > 일반 > 웹 API 키를 아래에 입력하세요 (미입력 시 로그인창에서 직접 입력 가능)
+    var FIREBASE_API_KEY = "여기에_Firebase_웹_API_키_입력";
+    var RECORDS_ENDPOINT = FIREBASE_DB_URL + "/festa2026_records_kra.json";
 
     var chart1 = null;
     var chart2 = null;
-    var chart3 = null;
-    var deptTotals = {};
     var currentVerifiedEmp = null;
-    var selectedAnswers = { q1: null, q2: null, q3: null };
+    var selectedQ1 = [];
+    var selectedQ2 = null;
+    var latestRecords = {};
+    var adminIdToken = null;
+    var adminRefreshToken = null;
+    var syncTimer = null;
 
-    // 1,233명 내장 사원 DB
-    var empDB = {"2260014": "한국마사회", "2260084": "한국마사회", "2260113": "한국마사회", "2180036": "AI기획부", "2220065": "AI기획부", "2250014": "AI기획부", "2250064": "AI기획부", "2260062": "AI기획부", "2010048": "AX추진단", "2070033": "CS마케팅부", "2170040": "CS마케팅부", "2180044": "CS마케팅부", "2220038": "CS마케팅부", "2250028": "CS마케팅부", "2260027": "CS마케팅부", "2050091": "ESG경영부", "2140027": "ESG경영부", "2150076": "ESG경영부", "2220034": "ESG경영부", "2230045": "ESG경영부", "2010036": "ESG경영처", "2010034": "감사실", "1930093": "감사총괄부", "2030124": "감사총괄부", "2110024": "감사총괄부", "2160034": "감사총괄부", "2160061": "감사총괄부", "2160071": "감사총괄부", "2180045": "감사총괄부", "2190023": "감사총괄부", "2190036": "감사총괄부", "1920031": "강북지사", "1960078": "강북지사", "1980073": "강북지사", "2040046": "강북지사", "2240026": "강북지사", "2030111": "건전화사업부", "2120013": "건전화사업부", "2190030": "건전화사업부", "2220030": "건전화사업부", "2250046": "건전화사업부", "2260040": "건전화사업부", "1890052": "건전화사업부(유캔센터)", "1910048": "건전화사업부(유캔센터)", "1930086": "건전화사업부(유캔센터)", "1930092": "건전화사업부(유캔센터)", "1940042": "건전화사업부(유캔센터)", "1940072": "건전화사업부(유캔센터)", "1950050": "건전화사업부(유캔센터)", "2070001": "건전화사업부(유캔센터)", "2110039": "건전화사업부(유캔센터)", "2250029": "건전화사업부(유캔센터)", "2260021": "건전화사업부(유캔센터)", "1930082": "경마교육부", "1930115": "경마교육부", "1930164": "경마교육부", "1940085": "경마교육부", "1950049": "경마교육부", "1950054": "경마교육부", "1960084": "경마교육부", "2040044": "경마교육부", "2080018": "경마교육부", "2100001": "경마교육부", "2120033": "경마교육부", "2130040": "경마교육부", "2170062": "경마교육부", "2180063": "경마교육부", "2180075": "경마교육부", "2240066": "경마교육부", "2250002": "경마교육부", "2020069": "경마기획부", "2150095": "경마기획부", "2160063": "경마기획부", "2180057": "경마기획부", "2190035": "경마기획부", "2190082": "경마기획부", "2220043": "경마기획부", "2240048": "경마기획부", "2260028": "경마기획부", "2260115": "경마본부", "2030006": "경마운영부", "2050006": "경마운영부", "2050020": "경마운영부", "2050021": "경마운영부", "2050070": "경마운영부", "2050085": "경마운영부", "2060007": "경마운영부", "2110016": "경마운영부", "2140101": "경마운영부", "2140109": "경마운영부", "2150080": "경마운영부", "2170037": "경마운영부", "2230051": "경마운영부", "2240021": "경마운영부", "2240036": "경마운영부", "2240037": "경마운영부", "2020058": "경마운영처", "2030109": "경영관리부", "2110034": "경영관리부", "2150032": "경영관리부", "2150121": "경영관리부", "2160070": "경영관리부", "2130033": "경영관리부(세종사무소)", "2160043": "경영관리부(세종사무소)", "2220047": "경영관리부(세종사무소)", "1890092": "경영지원부", "1900046": "경영지원부", "1910012": "경영지원부", "1920023": "경영지원부", "1920038": "경영지원부", "1940103": "경영지원부", "1980034": "경영지원부", "2010041": "경영지원부", "2030019": "경영지원부", "2050099": "경영지원부", "2110031": "경영지원부", "2120020": "경영지원부", "2120021": "경영지원부", "2140025": "경영지원부", "2160069": "경영지원부", "2180061": "경영지원부", "2250018": "경영지원부", "2260034": "경영지원부", "1940087": "경영지원처", "2030110": "경영혁신부", "2140023": "경영혁신부", "2170042": "경영혁신부", "2220036": "경영혁신부", "2010058": "경주마능력평가부", "2140040": "경주마능력평가부", "2150093": "경주마능력평가부", "2170047": "경주마능력평가부", "2230047": "경주마능력평가부", "2240022": "경주마능력평가부 위촉직", "2030114": "경주자원관리부", "2100040": "경주자원관리부", "2150074": "경주자원관리부", "2190060": "경주자원관리부", "2220037": "경주자원관리부", "2250056": "경주자원관리부", "2030122": "계약부", "2050078": "계약부", "2120022": "계약부", "2130031": "계약부", "2150085": "계약부", "2150087": "계약부", "2150101": "계약부", "2190032": "계약부", "2240023": "계약부", "2240045": "계약부", "2250048": "계약부", "2050093": "공원화사업추진TF", "2120019": "공원화사업추진TF", "2130057": "공원화사업추진TF", "2160035": "공원화사업추진TF", "2230070": "공원화사업추진TF", "1930089": "공정관리부", "2030117": "공정관리부", "2100049": "공정관리부", "2170039": "공정관리부", "2240042": "공정관리부", "2250049": "공정관리부", "2240074": "공정관리부 위촉직", "2250089": "공정관리부 위촉직", "2260009": "공정관리부 위촉직", "2260100": "공정관리부 위촉직", "2260101": "공정관리부 위촉직", "2150135": "공정관리부(부경)", "2230032": "공정관리부(부경) 위촉직", "2250095": "공정관리부(부경) 위촉직", "1960159": "공정관리부(제주)", "2230033": "공정관리부(제주) 위촉직", "2260102": "공정관리부(제주) 위촉직", "2020061": "공정관리처", "1900049": "광명지사", "1960104": "광명지사", "1960201": "광명지사", "1970042": "광명지사", "2100070": "광명지사", "1920024": "광주지사", "1930126": "광주지사", "1970040": "광주지사", "2030032": "광주지사", "2040048": "광주지사", "1920021": "구리지사", "1930133": "구리지사", "1960077": "구리지사", "1980079": "구리지사", "2100063": "구리지사", "2010029": "국민소통부", "2030120": "국민소통부", "2040022": "국민소통부", "2150113": "국민소통부", "2230037": "국민소통부", "1900023": "국민소통부S", "1910051": "국민소통부S", "1930095": "국민소통부S", "1930106": "국민소통부S", "1930113": "국민소통부S", "1960072": "국민소통부S", "1960174": "국민소통부S", "2110035": "국민소통부S", "2010045": "국제사업부", "2110038": "국제사업부", "2150102": "국제사업부", "2230039": "국제사업부", "2230042": "국제사업부", "2240041": "국제사업부", "2260018": "국제사업부", "2140103": "국제사업부 위촉직", "2250101": "국제사업부 위촉직", "2020065": "기획조정처", "2040065": "기획총괄부", "2130034": "기획총괄부", "2130035": "기획총괄부", "2140029": "기획총괄부", "2150078": "기획총괄부", "2150086": "기획총괄부", "2180028": "기획총괄부", "2180043": "기획총괄부", "2230043": "기획총괄부", "2040059": "노무후생부", "2050086": "노무후생부", "2130041": "노무후생부", "2140024": "노무후생부", "2140026": "노무후생부", "2160044": "노무후생부", "2180041": "노무후생부", "2180042": "노무후생부", "2230049": "노무후생부", "2250050": "노무후생부", "1960094": "대구지사", "2020020": "대구지사", "2100061": "대구지사", "2170050": "대구지사", "2040068": "데이터관리부", "2150061": "데이터관리부", "2160039": "데이터관리부", "2230038": "데이터관리부", "1910074": "도봉지사", "1950038": "도봉지사", "1960069": "도봉지사", "2020044": "도봉지사", "2150079": "도봉지사", "1970048": "도핑검사소", "1930090": "동대문지사", "1960074": "동대문지사", "1960154": "동대문지사", "1970033": "동대문지사", "2220066": "동대문지사", "1930100": "말등록복지센터", "1960099": "말등록부", "2050098": "말등록부", "2070039": "말등록부", "2230058": "말등록부", "2250057": "말등록부", "1960098": "말등록부(부경)", "1960149": "말등록부(부경)", "1940092": "말등록부(제주)", "1960177": "말등록부(제주)", "2070032": "말등록부(제주)", "1970043": "말보건처", "2010055": "말복지부", "2100034": "말복지부", "2120028": "말복지부", "2150117": "말복지부", "2160041": "말복지부", "2250019": "말복지부", "2260074": "말복지부", "1930077": "말산업교육부", "2010057": "말산업교육부", "2030045": "말산업교육부", "2050083": "말산업교육부", "2140018": "말산업교육부", "2150122": "말산업교육부", "2170061": "말산업교육부", "2190007": "말산업교육부", "2190013": "말산업교육부", "2190061": "말산업교육부", "2170069": "말산업교육부 위촉직", "2250091": "말산업교육부 위촉직", "2260105": "말산업교육부 위촉직", "2260106": "말산업교육부 위촉직", "2040079": "말산업기획부", "2130049": "말산업기획부", "2160042": "말산업기획부", "2160057": "말산업기획부", "2170058": "말산업기획부", "2180026": "말산업기획부", "2180029": "말산업기획부", "2190051": "말산업기획부", "2220056": "말산업기획부", "2260022": "말산업기획부", "2260050": "말산업기획부", "2260116": "말산업본부", "1910049": "말산업연구소", "1940079": "말산업연구소", "1960097": "말산업연구소", "2100035": "말산업연구소", "2150119": "말산업연구소", "2160038": "말산업연구소", "2160056": "말산업연구소", "2260051": "말산업연구소", "2130066": "말산업연구소 위촉직", "2230074": "말산업연구소 위촉직", "2240103": "말산업연구소 위촉직", "2040077": "말산업진흥부", "2070016": "말산업진흥부", "2120027": "말산업진흥부", "2150091": "말산업진흥부", "2170019": "말산업진흥부", "2190052": "말산업진흥부", "2220055": "말산업진흥부", "2220063": "말산업진흥부", "2250033": "말산업진흥부", "2040057": "말산업처", "2120039": "미래사업부 위촉직", "2260085": "미래전략본부", "2020059": "미래전략부", "2100031": "미래전략부", "2110041": "미래전략부", "2120023": "미래전략부", "2120024": "미래전략부", "2140030": "미래전략부", "2150082": "미래전략부", "2010056": "미래혁신처", "2020070": "발매기획부", "2130037": "발매기획부", "2150084": "발매기획부", "2150092": "발매기획부", "2160068": "발매기획부", "2180013": "발매기획부", "2190024": "발매기획부", "2230041": "발매기획부", "2240027": "발매기획부", "2250024": "발매기획부", "2260010": "발매기획부(대전더비온) 위촉직", "2260011": "발매기획부(대전더비온) 위촉직", "2100038": "발매기획부(대전더비온홍보센터)", "2240094": "발매기획부(영남더비온) 위촉직", "2250096": "발매기획부(영남더비온) 위촉직", "2180067": "발매기획부(울산더비온홍보센터)", "2040063": "발매운영부", "2120017": "발매운영부", "2130011": "발매운영부", "2140028": "발매운영부", "2180069": "발매운영부", "2250021": "발매운영부", "2250045": "발매운영부", "2030058": "발매전산개발부", "2170057": "발매전산개발부", "2180054": "발매전산개발부", "2230067": "발매전산개발부", "2240058": "발매전산개발부", "2240061": "발매전산개발부", "2250066": "발매전산개발부", "2260064": "발매전산개발부", "2260066": "발매전산개발부", "2010006": "방송기획부", "2050081": "방송기획부", "2050089": "방송기획부", "2070018": "방송기획부", "2070029": "방송기획부", "2150103": "방송기획부", "2150136": "방송기획부", "2160027": "방송기획부", "2180064": "방송기획부", "2180065": "방송기획부", "2190059": "방송기획부", "2260069": "방송기획부", "1940088": "방송센터", "1900062": "방송운영부", "1940104": "방송운영부", "1940106": "방송운영부", "1960007": "방송운영부", "2040074": "방송운영부", "2090021": "방송운영부", "2150114": "방송운영부", "2170063": "방송운영부", "2220061": "방송운영부", "2230068": "방송운영부", "2250071": "방송운영부", "2260070": "방송운영부", "2260071": "방송운영부", "2010054": "방역관리부", "2070028": "방역관리부", "2150111": "방역관리부", "2260044": "방역관리부", "2020063": "법무지원부", "2150099": "법무지원부", "2170048": "법무지원부", "2170049": "법무지원부", "2260042": "법무지원부", "2120043": "법무지원부 위촉직", "2000025": "보건총괄부", "2070027": "보건총괄부", "2150110": "보건총괄부", "2150123": "보건총괄부", "2190053": "보건총괄부", "2220064": "보건총괄부", "2230055": "보건총괄부", "2240069": "보건총괄부", "2250073": "보건총괄부", "2240091": "보건총괄부 위촉직", "2050069": "부경도핑검사부", "2050075": "부경도핑검사부", "2220060": "부경도핑검사부", "2250055": "부경도핑검사부", "2030047": "부경심판전문", "2050092": "부경심판전문", "2170034": "부경심판전문", "2190062": "부경심판전문", "2260026": "부경심판전문", "2230001": "부경심판전문 위촉직", "2030053": "부산경마운영부", "2040086": "부산경마운영부", "2050043": "부산경마운영부", "2050064": "부산경마운영부", "2070046": "부산경마운영부", "2110037": "부산경마운영부", "2110057": "부산경마운영부", "2120042": "부산경마운영부", "2130039": "부산경마운영부", "2140012": "부산경마운영부", "2140075": "부산경마운영부", "2150083": "부산경마운영부", "2160004": "부산경마운영부", "2190014": "부산경마운영부", "2190029": "부산경마운영부", "2230025": "부산경마운영부", "2240032": "부산경마운영부", "2240034": "부산경마운영부", "2260039": "부산경마운영부", "2260096": "부산경마운영부", "2260013": "부산경마운영부 위촉직", "1960101": "부산경마처", "1850031": "부산경주자원관리부", "1930083": "부산경주자원관리부", "2020042": "부산경주자원관리부", "2030043": "부산경주자원관리부", "2040027": "부산경주자원관리부", "2040039": "부산경주자원관리부", "2040075": "부산경주자원관리부", "2050045": "부산경주자원관리부", "2100004": "부산경주자원관리부", "2100044": "부산경주자원관리부", "2110026": "부산경주자원관리부", "2120034": "부산경주자원관리부", "2130053": "부산경주자원관리부", "2140039": "부산경주자원관리부", "2150118": "부산경주자원관리부", "2160031": "부산경주자원관리부", "2160073": "부산경주자원관리부", "2170021": "부산경주자원관리부", "2190031": "부산경주자원관리부", "2190058": "부산경주자원관리부", "2220067": "부산경주자원관리부", "2230059": "부산경주자원관리부", "2240050": "부산경주자원관리부", "2240101": "부산경주자원관리부", "2250072": "부산경주자원관리부", "2260045": "부산경주자원관리부", "2260073": "부산경주자원관리부", "1900051": "부산고객안전부", "1960089": "부산고객안전부", "1980075": "부산고객안전부", "2020021": "부산고객안전부", "2020046": "부산고객안전부", "2030033": "부산고객안전부", "2030059": "부산고객안전부", "2030112": "부산고객안전부", "2050029": "부산고객안전부", "2050054": "부산고객안전부", "2050056": "부산고객안전부", "2050088": "부산고객안전부", "2060012": "부산고객안전부", "2060013": "부산고객안전부", "2060015": "부산고객안전부", "2060017": "부산고객안전부", "2100007": "부산고객안전부", "2100046": "부산고객안전부", "2120018": "부산고객안전부", "2160045": "부산고객안전부", "2180080": "부산고객안전부", "2190027": "부산고객안전부", "2260029": "부산고객안전부", "2260033": "부산고객안전부", "1940084": "부산고객지원처", "1930125": "부산동구지사", "1950055": "부산동구지사", "1990042": "부산동구지사", "2040056": "부산동구지사", "2050053": "부산동구지사", "1960092": "부산방송부", "2030049": "부산방송부", "2050040": "부산방송부", "2060018": "부산방송부", "2070037": "부산방송부", "2120026": "부산방송부", "2160006": "부산방송부", "2220062": "부산방송부", "2240063": "부산방송부", "2240064": "부산방송부", "2250070": "부산방송부", "2260072": "부산방송부", "2260104": "부산방송부 위촉직", "1930128": "부산시설부", "1950053": "부산시설부", "1950058": "부산시설부", "2100037": "부산시설부", "2140036": "부산시설부", "2170054": "부산시설부", "2230063": "부산시설부", "2000045": "부산운영지원부", "2050067": "부산운영지원부", "2100005": "부산운영지원부", "2120010": "부산운영지원부", "2130044": "부산운영지원부", "2140032": "부산운영지원부", "2140091": "부산운영지원부", "2160054": "부산운영지원부", "2190008": "부산운영지원부", "2240024": "부산운영지원부", "2240038": "부산운영지원부", "2250023": "부산운영지원부", "2250025": "부산운영지원부", "2250031": "부산운영지원부", "2260023": "부산운영지원부", "1960148": "부산주로환경부", "2010050": "부산주로환경부", "2050008": "부산주로환경부", "2050011": "부산주로환경부", "2070019": "부산주로환경부", "2100043": "부산주로환경부", "2240055": "부산주로환경부", "2250063": "부산주로환경부", "2240077": "부산주로환경부 위촉직", "1900021": "부산출발전문", "2040043": "부산출발전문", "2040084": "부산출발전문", "2050046": "부산출발전문", "2050048": "부산출발전문", "2050052": "부산출발전문", "2050063": "부산출발전문", "2080012": "부산출발전문", "2100050": "부산출발전문", "2140053": "부산출발전문", "2190076": "부산출발전문", "2210006": "부산출발전문", "2210007": "부산출발전문", "2230008": "부산출발전문", "2230009": "부산출발전문", "2240071": "부산출발전문", "2240085": "부산출발전문", "2250075": "부산출발전문", "2250086": "부산출발전문", "2260078": "부산출발전문", "2260094": "부산출발전문", "2260095": "부산출발전문", "1930101": "분당지사", "1930104": "분당지사", "1940078": "분당지사", "1940132": "분당지사", "1950056": "분당지사", "1980069": "분당지사", "2110036": "분당지사", "1960106": "불법단속부", "1960153": "불법단속부", "1970032": "불법단속부", "2030035": "불법단속부", "2030082": "불법단속부", "2090029": "불법단속부", "2140072": "불법단속부", "2140074": "불법단속부", "2250020": "불법단속부", "2220017": "불법단속부 위촉직", "2220018": "불법단속부 위촉직", "2220019": "불법단속부 위촉직", "2250092": "불법단속부 위촉직", "2250093": "불법단속부 위촉직", "1930042": "불법단속부(부경)", "2250094": "불법단속부(부경) 위촉직", "1930031": "불법단속부(제주)", "2260111": "불법단속부(제주) 위촉직", "2040073": "브랜드총괄부", "2050087": "브랜드총괄부", "2140070": "브랜드총괄부", "2220040": "브랜드총괄부", "2240035": "브랜드총괄부", "2250065": "브랜드총괄부", "1940036": "비상계획관", "1950079": "비상계획관", "2200002": "비상계획관", "2010049": "비서실", "2140020": "비서실", "2180027": "비서실", "2010035": "사업기획처", "1940082": "사업운영처", "1910081": "사이버단속부", "1920015": "사이버단속부", "2020066": "사이버단속부", "2140038": "사이버단속부", "2150037": "사이버단속부", "2230046": "사이버단속부", "2250038": "사이버단속부", "2220026": "사이버단속부 위촉직", "1930159": "서울고객안전부", "1950029": "서울고객안전부", "1950036": "서울고객안전부", "1950037": "서울고객안전부", "1950040": "서울고객안전부", "1950042": "서울고객안전부", "1960140": "서울고객안전부", "1960203": "서울고객안전부", "1980070": "서울고객안전부", "2000042": "서울고객안전부", "2020038": "서울고객안전부", "2020043": "서울고객안전부", "2020045": "서울고객안전부", "2030030": "서울고객안전부", "2030037": "서울고객안전부", "2030096": "서울고객안전부", "2050019": "서울고객안전부", "2050057": "서울고객안전부", "2090028": "서울고객안전부", "2110042": "서울고객안전부", "2140085": "서울고객안전부", "2140086": "서울고객안전부", "2140087": "서울고객안전부", "2140088": "서울고객안전부", "2160051": "서울고객안전부", "2180048": "서울고객안전부", "2190028": "서울고객안전부", "2230053": "서울고객안전부", "2240029": "서울고객안전부", "2240082": "서울고객안전부", "2250034": "서울고객안전부", "2260080": "서울고객안전부", "1970047": "서울도핑검사부", "2030056": "서울도핑검사부", "2040031": "서울도핑검사부", "2070043": "서울도핑검사부", "2120029": "서울도핑검사부", "2140034": "서울도핑검사부", "2150108": "서울도핑검사부", "2190057": "서울도핑검사부", "2220029": "서울도핑검사부", "2250054": "서울도핑검사부", "2260047": "서울도핑검사부", "2260048": "서울도핑검사부", "2260049": "서울도핑검사부", "2260098": "서울도핑검사부 위촉직", "1930135": "서울도핑검사부(제주)", "1940052": "서울도핑검사부(제주)", "1980064": "서울도핑검사부(제주)", "2020017": "서울시설부", "2050002": "서울시설부", "2120025": "서울시설부", "2160033": "서울시설부", "2160036": "서울시설부", "2170052": "서울시설부", "2180050": "서울시설부", "2220049": "서울시설부", "2230060": "서울시설부", "2240053": "서울시설부", "2250058": "서울시설부", "2260056": "서울시설부", "2260058": "서울시설부", "1920011": "서울심판전문", "2030054": "서울심판전문", "2050095": "서울심판전문", "2190038": "서울심판전문", "2240031": "서울심판전문", "2240047": "서울심판전문", "2260012": "서울심판전문 위촉직", "2260112": "서울심판전문 위촉직", "1940075": "서울주로환경부", "2020016": "서울주로환경부", "2150104": "서울주로환경부", "2160037": "서울주로환경부", "2170053": "서울주로환경부", "2190044": "서울주로환경부", "2190045": "서울주로환경부", "2190047": "서울주로환경부", "2240057": "서울주로환경부", "2260059": "서울주로환경부", "2230011": "서울주로환경부 위촉직", "2230029": "서울주로환경부 위촉직", "2020031": "서울출발전문", "2020034": "서울출발전문", "2030123": "서울출발전문", "2050025": "서울출발전문", "2130003": "서울출발전문", "2140050": "서울출발전문", "2150137": "서울출발전문", "2190073": "서울출발전문", "2200024": "서울출발전문", "2210001": "서울출발전문", "2210002": "서울출발전문", "2210003": "서울출발전문", "2210004": "서울출발전문", "2210005": "서울출발전문", "2220079": "서울출발전문", "2220080": "서울출발전문", "2230017": "서울출발전문", "2240030": "서울출발전문", "2240096": "서울출발전문", "2240097": "서울출발전문", "2250074": "서울출발전문", "2260093": "서울출발전문", "2230014": "서울출발전문 위촉직", "2240073": "서울출발전문 위촉직", "2260107": "서울출발전문 위촉직", "2070023": "성과평가부", "2130042": "성과평가부", "2150096": "성과평가부", "2160067": "성과평가부", "2170044": "성과평가부", "2230036": "성과평가부", "2240040": "성과평가부", "1910046": "수원지사", "1930134": "수원지사", "1950052": "수원지사", "1960107": "수원지사", "1980071": "수원지사", "2110006": "승마선수단", "2150029": "승마선수단", "2160098": "승마선수단", "2190071": "승마선수단", "1960095": "승마활성화부", "2000018": "승마활성화부", "2030012": "승마활성화부", "2040042": "승마활성화부", "2070034": "승마활성화부", "2070041": "승마활성화부", "2080006": "승마활성화부", "2090019": "승마활성화부", "2110054": "승마활성화부", "2120032": "승마활성화부", "2130056": "승마활성화부", "2180062": "승마활성화부", "2230016": "승마활성화부", "2240065": "승마활성화부", "2240068": "승마활성화부", "2250003": "승마활성화부", "2250026": "승마활성화부", "2260035": "승마활성화부", "2260077": "승마활성화부", "1940130": "시설처", "1930013": "시스템운영부", "1940101": "시스템운영부", "1940129": "시스템운영부", "2010061": "시스템운영부", "2020047": "시스템운영부", "2040069": "시스템운영부", "2040071": "시스템운영부", "2180056": "시스템운영부", "2190048": "시스템운영부", "2220054": "시스템운영부", "2220073": "시스템운영부", "2240059": "시스템운영부", "2240060": "시스템운영부", "2250067": "시스템운영부", "2260065": "시스템운영부", "1950063": "시흥지사", "2010065": "시흥지사", "2060014": "시흥지사", "2160003": "시흥지사", "1960176": "심판처", "1930047": "안산지사", "1930078": "안산지사", "1940032": "안산지사", "1950071": "안산지사", "1960090": "안산지사", "2100078": "안산지사", "1950057": "안전관리단", "1930079": "안전관리부", "1930085": "안전관리부", "1930087": "안전관리부", "1950059": "안전관리부", "1960081": "안전관리부", "1990043": "안전관리부", "2120006": "안전관리부", "2150128": "안전관리부", "2220015": "안전관리부", "2220023": "안전관리부", "2230034": "안전관리부", "2240025": "안전관리부", "2260036": "안전관리부", "2260081": "안전관리부", "2260114": "안전관리부", "1930103": "영남지역본부", "1940102": "영등포지사", "1960070": "영등포지사", "2030034": "영등포지사", "2040049": "영등포지사", "2260020": "영등포지사", "2030031": "영천고객안전부", "2040070": "영천고객안전부", "2050058": "영천고객안전부", "2110032": "영천고객안전부", "2180032": "영천고객안전부", "2190033": "영천고객안전부", "2190034": "영천고객안전부", "2220071": "영천고객안전부", "2250030": "영천고객안전부", "2260007": "영천고객안전부", "2260063": "영천고객안전부", "1900070": "영천시설부", "2020068": "영천시설부", "2060006": "영천시설부", "2110033": "영천시설부", "2130054": "영천시설부", "2150106": "영천시설부", "2150107": "영천시설부", "2180052": "영천시설부", "2260053": "영천시설부", "2030105": "영천운영지원부", "2030106": "영천운영지원부", "2040080": "영천운영지원부", "2130050": "영천운영지원부", "2140022": "영천운영지원부", "2180038": "영천운영지원부", "2220035": "영천운영지원부", "2230050": "영천운영지원부", "2250042": "영천운영지원부", "2260076": "영천운영지원부", "2010047": "영천운영처", "2030121": "예산관리부", "2110028": "예산관리부", "2150089": "예산관리부", "2220041": "예산관리부", "2230052": "예산관리부", "2250043": "예산관리부", "2040081": "유도탁구선수단", "2070021": "유도탁구선수단", "2170024": "유도탁구선수단", "2190004": "유도탁구선수단", "2190018": "유도탁구선수단", "2230013": "유도탁구선수단", "2240002": "유도탁구선수단", "2240006": "유도탁구선수단", "2240007": "유도탁구선수단", "2240013": "유도탁구선수단", "2240086": "유도탁구선수단", "2250005": "유도탁구선수단", "2250006": "유도탁구선수단", "2250007": "유도탁구선수단", "2250008": "유도탁구선수단", "2250009": "유도탁구선수단", "2250010": "유도탁구선수단", "2250011": "유도탁구선수단", "2250012": "유도탁구선수단", "2260001": "유도탁구선수단", "2260002": "유도탁구선수단", "2260003": "유도탁구선수단", "2260004": "유도탁구선수단", "2260005": "유도탁구선수단", "2160125": "유캔센터 위촉직", "2180076": "유캔센터 위촉직", "2260082": "유캔센터 위촉직", "2050094": "윤리경영부", "2130038": "윤리경영부", "2180030": "윤리경영부", "2250040": "윤리경영부", "1930123": "의정부지사", "2010064": "의정부지사", "2030038": "의정부지사", "2100068": "의정부지사", "2010031": "인사노무처", "2020055": "인사부", "2130045": "인사부", "2140019": "인사부", "2150098": "인사부", "2160047": "인사부", "2190040": "인사부", "2190042": "인사부", "2220031": "인사부", "2230040": "인사부", "2240033": "인사부", "2070031": "인재개발부", "2160055": "인재개발부", "2160058": "인재개발부", "2180033": "인재개발부", "2180035": "인재개발부", "2190041": "인재개발부", "2220033": "인재개발부", "2260031": "인재개발부", "1940095": "인재개발부(교육)", "1950069": "인재개발부(교육)", "1960086": "인재개발부(교육)", "1960087": "인재개발부(교육)", "1970045": "인재개발부(교육)", "2030052": "인재개발부(교육)", "2030119": "인재개발부(교육)", "2050079": "인재개발부(교육)", "2110027": "인재개발부(교육)", "2120011": "인재개발부(교육)", "2130032": "인재개발부(교육)", "2130043": "인재개발부(교육)", "2130047": "인재개발부(교육)", "1940083": "인천미추홀지사", "2100067": "인천미추홀지사", "2100069": "인천미추홀지사", "2140021": "인천미추홀지사", "1940105": "인천부평지사", "2010059": "인천부평지사", "2160049": "인천부평지사", "1900072": "인천연수지사", "1930063": "인천연수지사", "1950060": "인천연수지사", "2150081": "인천연수지사", "2260024": "인천연수지사", "1940086": "인천제물포지사", "1950043": "인천제물포지사", "1960160": "인천제물포지사", "2100060": "인천제물포지사", "2010044": "일산지사", "2040047": "일산지사", "2050055": "일산지사", "2100064": "일산지사", "1930059": "자격검정센터", "2030118": "자격검정센터", "2060020": "자격검정센터", "2220044": "자격검정센터", "2070026": "자회사협력부", "2140031": "자회사협력부", "2260043": "자회사협력부", "1930136": "장수목장", "1900028": "장수목장운영부", "1920061": "장수목장운영부", "1930117": "장수목장운영부", "1960096": "장수목장운영부", "2010039": "장수목장운영부", "2070013": "장수목장운영부", "2070015": "장수목장운영부", "2120046": "장수목장운영부", "2130006": "장수목장운영부", "2130007": "장수목장운영부", "2130009": "장수목장운영부", "2140065": "장수목장운영부", "2200022": "장수목장운영부", "2240084": "장수목장운영부", "2250085": "장수목장운영부", "2260030": "장수목장운영부", "1940059": "장수육성지원부", "2020019": "장수육성지원부", "2030051": "장수육성지원부", "2050097": "장수육성지원부", "2070009": "장수육성지원부", "2070010": "장수육성지원부", "2100039": "장수육성지원부", "2130001": "장수육성지원부", "2130004": "장수육성지원부", "2130005": "장수육성지원부", "2130010": "장수육성지원부", "2130051": "장수육성지원부", "2180060": "장수육성지원부", "2240052": "장수육성지원부", "2240067": "장수육성지원부", "2260075": "장수육성지원부", "2170013": "재해예방부", "2220045": "재해예방부", "2260037": "재해예방부", "2260083": "재해예방부", "1930112": "정보기술처", "2020018": "정보보안센터", "2150112": "정보보안센터", "2160078": "정보보안센터", "2220051": "정보보안센터", "2220052": "정보보안센터", "2240062": "정보보안센터", "2250068": "정보보안센터", "2260067": "정보보안센터", "2000046": "정보화사업부", "2110040": "정보화사업부", "2150065": "정보화사업부", "2170055": "정보화사업부", "2170056": "정보화사업부", "2180055": "정보화사업부", "2230064": "정보화사업부", "2230065": "정보화사업부", "2230066": "정보화사업부", "2260060": "정보화사업부", "2260061": "정보화사업부", "2020064": "정책지원처", "2030115": "제주경마사업처", "1900055": "제주경마운영부", "1940127": "제주경마운영부", "2010015": "제주경마운영부", "2020049": "제주경마운영부", "2040054": "제주경마운영부", "2050016": "제주경마운영부", "2050017": "제주경마운영부", "2050018": "제주경마운영부", "2060001": "제주경마운영부", "2060002": "제주경마운영부", "2070022": "제주경마운영부", "2070051": "제주경마운영부", "2070058": "제주경마운영부", "2100048": "제주경마운영부", "2160052": "제주경마운영부", "2170080": "제주경마운영부", "2240070": "제주경마운영부", "2240099": "제주경마운영부", "2250017": "제주경마운영부", "2260025": "제주경마운영부", "2260079": "제주경마운영부", "1940109": "제주경주자원관리부", "1960161": "제주경주자원관리부", "1960213": "제주경주자원관리부", "2030021": "제주경주자원관리부", "2050076": "제주경주자원관리부", "2050077": "제주경주자원관리부", "2070057": "제주경주자원관리부", "2100017": "제주경주자원관리부", "2120030": "제주경주자원관리부", "2130002": "제주경주자원관리부", "2150120": "제주경주자원관리부", "2190056": "제주경주자원관리부", "2210008": "제주경주자원관리부", "2240079": "제주경주자원관리부", "2250035": "제주경주자원관리부", "2260032": "제주경주자원관리부", "1920057": "제주고객안전부", "1930036": "제주고객안전부", "1930074": "제주고객안전부", "1940038": "제주고객안전부", "1940040": "제주고객안전부", "1940056": "제주고객안전부", "1950031": "제주고객안전부", "1950068": "제주고객안전부", "1960152": "제주고객안전부", "1980076": "제주고객안전부", "2000047": "제주고객안전부", "2010016": "제주고객안전부", "2020051": "제주고객안전부", "2030057": "제주고객안전부", "2110023": "제주고객안전부", "2110025": "제주고객안전부", "2110048": "제주고객안전부", "2140078": "제주고객안전부", "2150075": "제주고객안전부", "2150115": "제주고객안전부", "2160007": "제주고객안전부", "2180014": "제주고객안전부", "2180034": "제주고객안전부", "2190010": "제주고객안전부", "2200023": "제주고객안전부", "2220022": "제주고객안전부", "2250037": "제주고객안전부", "2250100": "제주고객안전부 위촉직", "1960076": "제주목장", "2160022": "제주목장운영담당", "1910032": "제주목장운영부", "2020033": "제주목장운영부", "2040052": "제주목장운영부", "2040076": "제주목장운영부", "2040085": "제주목장운영부", "2050100": "제주목장운영부", "2070052": "제주목장운영부", "2090013": "제주목장운영부", "2100009": "제주목장운영부", "2100025": "제주목장운영부", "2100027": "제주목장운영부", "2110029": "제주목장운영부", "2110030": "제주목장운영부", "2140033": "제주목장운영부", "2160029": "제주목장운영부", "2210009": "제주목장운영부", "2220028": "제주목장운영부", "2220059": "제주목장운영부", "2240049": "제주목장운영부", "2240080": "제주목장운영부", "2240081": "제주목장운영부", "2240100": "제주목장운영부", "2250059": "제주목장운영부", "2260016": "제주목장운영부", "2260046": "제주목장운영부", "1940071": "제주시설부", "1940099": "제주시설부", "2130055": "제주시설부", "2160005": "제주시설부", "2180053": "제주시설부", "2220046": "제주시설부", "2230062": "제주시설부", "2250060": "제주시설부", "2260057": "제주시설부", "1950073": "제주심판전문", "2130058": "제주심판전문", "2160030": "제주심판전문", "2250047": "제주심판전문", "1900034": "제주운영지원부", "1940076": "제주운영지원부", "1960001": "제주운영지원부", "1960151": "제주운영지원부", "1960156": "제주운영지원부", "1990025": "제주운영지원부", "2020048": "제주운영지원부", "2150030": "제주운영지원부", "2150090": "제주운영지원부", "2170051": "제주운영지원부", "2190009": "제주운영지원부", "2240088": "제주운영지원부", "2250041": "제주운영지원부", "2260019": "제주운영지원부", "1930073": "제주육성지원부", "1930163": "제주육성지원부", "1940037": "제주육성지원부", "1960075": "제주육성지원부", "1960100": "제주육성지원부", "1960157": "제주육성지원부", "1960158": "제주육성지원부", "1960163": "제주육성지원부", "1960164": "제주육성지원부", "1960211": "제주육성지원부", "2040028": "제주육성지원부", "2040053": "제주육성지원부", "2070053": "제주육성지원부", "2070054": "제주육성지원부", "2070061": "제주육성지원부", "2100012": "제주육성지원부", "2100013": "제주육성지원부", "2100018": "제주육성지원부", "2100019": "제주육성지원부", "2100021": "제주육성지원부", "2100022": "제주육성지원부", "2100023": "제주육성지원부", "2100026": "제주육성지원부", "2150116": "제주육성지원부", "2170060": "제주육성지원부", "2180058": "제주육성지원부", "2210010": "제주육성지원부", "2230071": "제주육성지원부", "2250004": "제주육성지원부", "2250039": "제주육성지원부", "2250087": "제주육성지원부", "2260097": "제주육성지원부", "1930094": "제주지역본부", "1930097": "종로지사", "1940091": "종로지사", "2030036": "종로지사", "2030107": "종로지사", "2040072": "종로지사", "1930122": "중랑지사", "1940089": "중랑지사", "1950034": "중랑지사", "2010032": "중랑지사", "2090030": "중랑지사", "2230048": "중랑지사", "2030046": "지사시설부", "2140035": "지사시설부", "2220050": "지사시설부", "2240056": "지사시설부", "2250062": "지사시설부", "2260052": "지사시설부", "2260055": "지사시설부", "1930080": "지사운영모델정립TF", "1930109": "지사운영모델정립TF", "2040024": "지사지원부", "2070024": "지사지원부", "2130036": "지사지원부", "2140062": "지사지원부", "2140090": "지사지원부", "2160050": "지사지원부", "2190037": "지사지원부", "2250027": "지사지원부", "2250036": "지사지원부", "1940094": "지사지원처", "2040083": "진료부", "2070025": "진료부", "2180059": "진료부", "2190055": "진료부", "2220057": "진료부", "2230018": "진료부", "2230056": "진료부", "2240051": "진료부", "2250053": "진료부", "2250079": "진료부", "2010062": "차세대온라인발매시스템구축TF", "2130052": "차세대온라인발매시스템구축TF", "2150033": "차세대온라인발매시스템구축TF", "2160040": "차세대온라인발매시스템구축TF", "2220053": "차세대온라인발매시스템구축TF", "1930076": "창원지사", "1930102": "창원지사", "2160008": "창원지사", "2180040": "창원지사", "1930124": "천안지사", "1930131": "천안지사", "1950044": "천안지사", "2000044": "천안지사", "2250032": "천안지사", "1900061": "청담지사", "1940077": "청담지사", "1950051": "청담지사", "1960205": "청담지사", "2010027": "청담지사", "2150088": "청담지사", "2260017": "청담지사", "2070035": "청렴감사부", "2120015": "청렴감사부", "2130048": "청렴감사부", "2150097": "청렴감사부", "2160046": "청렴감사부", "2180037": "청렴감사부", "2190025": "청렴감사부", "2190039": "청렴감사부", "2010028": "홍보부", "2100002": "홍보부", "2120012": "홍보부", "2180049": "홍보부", "2190067": "홍보부", "2240028": "홍보부", "2250022": "홍보부", "2010038": "홍보실", "2010051": "화옹사업부", "2140037": "화옹사업부", "2220048": "화옹사업부", "2230035": "화옹사업부", "2230061": "화옹사업부", "2240098": "화옹사업부", "2020067": "회계부", "2030008": "회계부", "2160064": "회계부", "2170041": "회계부", "2170045": "회계부", "2220039": "회계부", "2240039": "회계부", "2240043": "회계부", "2250044": "회계부", "2260038": "회계부", "2260041": "회계부"};
+    // 최신 직원 식별용 DB (1,234명)
+    var empDB = {"1850031":1,"1890052":1,"1890092":1,"1900021":1,"1900023":1,"1900028":1,"1900034":1,"1900046":1,"1900049":1,"1900051":1,"1900055":1,"1900061":1,"1900062":1,"1900070":1,"1900072":1,"1910012":1,"1910032":1,"1910046":1,"1910048":1,"1910049":1,"1910051":1,"1910074":1,"1910081":1,"1920011":1,"1920015":1,"1920021":1,"1920023":1,"1920024":1,"1920031":1,"1920038":1,"1920057":1,"1920061":1,"1930013":1,"1930031":1,"1930036":1,"1930042":1,"1930047":1,"1930059":1,"1930063":1,"1930073":1,"1930074":1,"1930076":1,"1930077":1,"1930078":1,"1930079":1,"1930080":1,"1930082":1,"1930083":1,"1930085":1,"1930086":1,"1930087":1,"1930089":1,"1930090":1,"1930092":1,"1930093":1,"1930094":1,"1930095":1,"1930097":1,"1930100":1,"1930101":1,"1930102":1,"1930103":1,"1930104":1,"1930106":1,"1930109":1,"1930112":1,"1930113":1,"1930115":1,"1930117":1,"1930122":1,"1930123":1,"1930124":1,"1930125":1,"1930126":1,"1930128":1,"1930131":1,"1930133":1,"1930134":1,"1930135":1,"1930136":1,"1930159":1,"1930163":1,"1930164":1,"1940032":1,"1940036":1,"1940037":1,"1940038":1,"1940040":1,"1940042":1,"1940052":1,"1940056":1,"1940059":1,"1940071":1,"1940072":1,"1940075":1,"1940076":1,"1940077":1,"1940078":1,"1940079":1,"1940082":1,"1940083":1,"1940084":1,"1940085":1,"1940086":1,"1940087":1,"1940088":1,"1940089":1,"1940091":1,"1940092":1,"1940094":1,"1940095":1,"1940099":1,"1940101":1,"1940102":1,"1940103":1,"1940104":1,"1940105":1,"1940106":1,"1940109":1,"1940127":1,"1940129":1,"1940130":1,"1940132":1,"1950029":1,"1950031":1,"1950034":1,"1950036":1,"1950037":1,"1950038":1,"1950040":1,"1950042":1,"1950043":1,"1950044":1,"1950049":1,"1950050":1,"1950051":1,"1950052":1,"1950053":1,"1950054":1,"1950055":1,"1950056":1,"1950057":1,"1950058":1,"1950059":1,"1950060":1,"1950063":1,"1950068":1,"1950069":1,"1950071":1,"1950073":1,"1950079":1,"1960001":1,"1960007":1,"1960069":1,"1960070":1,"1960072":1,"1960074":1,"1960075":1,"1960076":1,"1960077":1,"1960078":1,"1960081":1,"1960084":1,"1960086":1,"1960087":1,"1960089":1,"1960090":1,"1960092":1,"1960094":1,"1960095":1,"1960096":1,"1960097":1,"1960098":1,"1960099":1,"1960100":1,"1960101":1,"1960104":1,"1960106":1,"1960107":1,"1960140":1,"1960148":1,"1960149":1,"1960151":1,"1960152":1,"1960153":1,"1960154":1,"1960156":1,"1960157":1,"1960158":1,"1960159":1,"1960160":1,"1960161":1,"1960163":1,"1960164":1,"1960174":1,"1960176":1,"1960177":1,"1960201":1,"1960203":1,"1960205":1,"1960211":1,"1960213":1,"1970032":1,"1970033":1,"1970040":1,"1970042":1,"1970043":1,"1970045":1,"1970047":1,"1970048":1,"1980034":1,"1980064":1,"1980069":1,"1980070":1,"1980071":1,"1980073":1,"1980075":1,"1980076":1,"1980079":1,"1990025":1,"1990042":1,"1990043":1,"2000018":1,"2000025":1,"2000042":1,"2000044":1,"2000045":1,"2000046":1,"2000047":1,"2010006":1,"2010015":1,"2010016":1,"2010027":1,"2010028":1,"2010029":1,"2010031":1,"2010032":1,"2010034":1,"2010035":1,"2010036":1,"2010038":1,"2010039":1,"2010041":1,"2010044":1,"2010045":1,"2010047":1,"2010048":1,"2010049":1,"2010050":1,"2010051":1,"2010054":1,"2010055":1,"2010056":1,"2010057":1,"2010058":1,"2010059":1,"2010061":1,"2010062":1,"2010064":1,"2010065":1,"2020016":1,"2020017":1,"2020018":1,"2020019":1,"2020020":1,"2020021":1,"2020031":1,"2020033":1,"2020034":1,"2020038":1,"2020042":1,"2020043":1,"2020044":1,"2020045":1,"2020046":1,"2020047":1,"2020048":1,"2020049":1,"2020051":1,"2020055":1,"2020058":1,"2020059":1,"2020061":1,"2020063":1,"2020064":1,"2020065":1,"2020066":1,"2020067":1,"2020068":1,"2020069":1,"2020070":1,"2030006":1,"2030008":1,"2030012":1,"2030019":1,"2030021":1,"2030030":1,"2030031":1,"2030032":1,"2030033":1,"2030034":1,"2030035":1,"2030036":1,"2030037":1,"2030038":1,"2030043":1,"2030045":1,"2030046":1,"2030047":1,"2030049":1,"2030051":1,"2030052":1,"2030053":1,"2030054":1,"2030056":1,"2030057":1,"2030058":1,"2030059":1,"2030082":1,"2030096":1,"2030105":1,"2030106":1,"2030107":1,"2030109":1,"2030110":1,"2030111":1,"2030112":1,"2030114":1,"2030115":1,"2030117":1,"2030118":1,"2030119":1,"2030120":1,"2030121":1,"2030122":1,"2030123":1,"2030124":1,"2040022":1,"2040024":1,"2040027":1,"2040028":1,"2040031":1,"2040039":1,"2040042":1,"2040043":1,"2040044":1,"2040046":1,"2040047":1,"2040048":1,"2040049":1,"2040052":1,"2040053":1,"2040054":1,"2040056":1,"2040057":1,"2040059":1,"2040063":1,"2040065":1,"2040068":1,"2040069":1,"2040070":1,"2040071":1,"2040072":1,"2040073":1,"2040074":1,"2040075":1,"2040076":1,"2040077":1,"2040079":1,"2040080":1,"2040081":1,"2040083":1,"2040084":1,"2040085":1,"2040086":1,"2050002":1,"2050006":1,"2050008":1,"2050011":1,"2050016":1,"2050017":1,"2050018":1,"2050019":1,"2050020":1,"2050021":1,"2050025":1,"2050029":1,"2050040":1,"2050043":1,"2050045":1,"2050046":1,"2050048":1,"2050052":1,"2050053":1,"2050054":1,"2050055":1,"2050056":1,"2050057":1,"2050058":1,"2050063":1,"2050064":1,"2050067":1,"2050069":1,"2050070":1,"2050075":1,"2050076":1,"2050077":1,"2050078":1,"2050079":1,"2050081":1,"2050083":1,"2050085":1,"2050086":1,"2050087":1,"2050088":1,"2050089":1,"2050091":1,"2050092":1,"2050093":1,"2050094":1,"2050095":1,"2050097":1,"2050098":1,"2050099":1,"2050100":1,"2060001":1,"2060002":1,"2060006":1,"2060007":1,"2060012":1,"2060013":1,"2060014":1,"2060015":1,"2060017":1,"2060018":1,"2060020":1,"2070001":1,"2070009":1,"2070010":1,"2070013":1,"2070015":1,"2070016":1,"2070018":1,"2070019":1,"2070021":1,"2070022":1,"2070023":1,"2070024":1,"2070025":1,"2070026":1,"2070027":1,"2070028":1,"2070029":1,"2070031":1,"2070032":1,"2070033":1,"2070034":1,"2070035":1,"2070037":1,"2070039":1,"2070041":1,"2070043":1,"2070046":1,"2070051":1,"2070052":1,"2070053":1,"2070054":1,"2070057":1,"2070058":1,"2070061":1,"2080006":1,"2080012":1,"2080018":1,"2090013":1,"2090019":1,"2090021":1,"2090028":1,"2090029":1,"2090030":1,"2100001":1,"2100002":1,"2100004":1,"2100005":1,"2100007":1,"2100009":1,"2100012":1,"2100013":1,"2100017":1,"2100018":1,"2100019":1,"2100021":1,"2100022":1,"2100023":1,"2100025":1,"2100026":1,"2100027":1,"2100031":1,"2100034":1,"2100035":1,"2100037":1,"2100038":1,"2100039":1,"2100040":1,"2100043":1,"2100044":1,"2100046":1,"2100048":1,"2100049":1,"2100050":1,"2100060":1,"2100061":1,"2100063":1,"2100064":1,"2100067":1,"2100068":1,"2100069":1,"2100070":1,"2100078":1,"2110006":1,"2110016":1,"2110023":1,"2110024":1,"2110025":1,"2110026":1,"2110027":1,"2110028":1,"2110029":1,"2110030":1,"2110031":1,"2110032":1,"2110033":1,"2110034":1,"2110035":1,"2110036":1,"2110037":1,"2110038":1,"2110039":1,"2110040":1,"2110041":1,"2110042":1,"2110048":1,"2110054":1,"2110057":1,"2120006":1,"2120010":1,"2120011":1,"2120012":1,"2120013":1,"2120015":1,"2120017":1,"2120018":1,"2120019":1,"2120020":1,"2120021":1,"2120022":1,"2120023":1,"2120024":1,"2120025":1,"2120026":1,"2120027":1,"2120028":1,"2120029":1,"2120030":1,"2120032":1,"2120033":1,"2120034":1,"2120039":1,"2120042":1,"2120043":1,"2120046":1,"2130001":1,"2130002":1,"2130003":1,"2130004":1,"2130005":1,"2130006":1,"2130007":1,"2130009":1,"2130010":1,"2130011":1,"2130031":1,"2130032":1,"2130033":1,"2130034":1,"2130035":1,"2130036":1,"2130037":1,"2130038":1,"2130039":1,"2130040":1,"2130041":1,"2130042":1,"2130043":1,"2130044":1,"2130045":1,"2130047":1,"2130048":1,"2130049":1,"2130050":1,"2130051":1,"2130052":1,"2130053":1,"2130054":1,"2130055":1,"2130056":1,"2130057":1,"2130058":1,"2130066":1,"2140012":1,"2140018":1,"2140019":1,"2140020":1,"2140021":1,"2140022":1,"2140023":1,"2140024":1,"2140025":1,"2140026":1,"2140027":1,"2140028":1,"2140029":1,"2140030":1,"2140031":1,"2140032":1,"2140033":1,"2140034":1,"2140035":1,"2140036":1,"2140037":1,"2140038":1,"2140039":1,"2140040":1,"2140050":1,"2140053":1,"2140062":1,"2140065":1,"2140070":1,"2140072":1,"2140074":1,"2140075":1,"2140078":1,"2140085":1,"2140086":1,"2140087":1,"2140088":1,"2140090":1,"2140091":1,"2140101":1,"2140103":1,"2140109":1,"2150029":1,"2150030":1,"2150032":1,"2150033":1,"2150037":1,"2150061":1,"2150065":1,"2150074":1,"2150075":1,"2150076":1,"2150078":1,"2150079":1,"2150080":1,"2150081":1,"2150082":1,"2150083":1,"2150084":1,"2150085":1,"2150086":1,"2150087":1,"2150088":1,"2150089":1,"2150090":1,"2150091":1,"2150092":1,"2150093":1,"2150095":1,"2150096":1,"2150097":1,"2150098":1,"2150099":1,"2150101":1,"2150102":1,"2150103":1,"2150104":1,"2150106":1,"2150107":1,"2150108":1,"2150110":1,"2150111":1,"2150112":1,"2150113":1,"2150114":1,"2150115":1,"2150116":1,"2150117":1,"2150118":1,"2150119":1,"2150120":1,"2150121":1,"2150122":1,"2150123":1,"2150128":1,"2150135":1,"2150136":1,"2150137":1,"2160003":1,"2160004":1,"2160005":1,"2160006":1,"2160007":1,"2160008":1,"2160022":1,"2160027":1,"2160029":1,"2160030":1,"2160031":1,"2160033":1,"2160034":1,"2160035":1,"2160036":1,"2160037":1,"2160038":1,"2160039":1,"2160040":1,"2160041":1,"2160042":1,"2160043":1,"2160044":1,"2160045":1,"2160046":1,"2160047":1,"2160049":1,"2160050":1,"2160051":1,"2160052":1,"2160054":1,"2160055":1,"2160056":1,"2160057":1,"2160058":1,"2160061":1,"2160063":1,"2160064":1,"2160067":1,"2160068":1,"2160069":1,"2160070":1,"2160071":1,"2160073":1,"2160078":1,"2160098":1,"2160125":1,"2170013":1,"2170019":1,"2170021":1,"2170024":1,"2170034":1,"2170037":1,"2170039":1,"2170040":1,"2170041":1,"2170042":1,"2170044":1,"2170045":1,"2170047":1,"2170048":1,"2170049":1,"2170050":1,"2170051":1,"2170052":1,"2170053":1,"2170054":1,"2170055":1,"2170056":1,"2170057":1,"2170058":1,"2170060":1,"2170061":1,"2170062":1,"2170063":1,"2170069":1,"2170080":1,"2180013":1,"2180014":1,"2180026":1,"2180027":1,"2180028":1,"2180029":1,"2180030":1,"2180032":1,"2180033":1,"2180034":1,"2180035":1,"2180036":1,"2180037":1,"2180038":1,"2180040":1,"2180041":1,"2180042":1,"2180043":1,"2180044":1,"2180045":1,"2180048":1,"2180049":1,"2180050":1,"2180052":1,"2180053":1,"2180054":1,"2180055":1,"2180056":1,"2180057":1,"2180058":1,"2180059":1,"2180060":1,"2180061":1,"2180062":1,"2180063":1,"2180064":1,"2180065":1,"2180067":1,"2180069":1,"2180075":1,"2180076":1,"2180080":1,"2190004":1,"2190007":1,"2190008":1,"2190009":1,"2190010":1,"2190013":1,"2190014":1,"2190018":1,"2190023":1,"2190024":1,"2190025":1,"2190027":1,"2190028":1,"2190029":1,"2190030":1,"2190031":1,"2190032":1,"2190033":1,"2190034":1,"2190035":1,"2190036":1,"2190037":1,"2190038":1,"2190039":1,"2190040":1,"2190041":1,"2190042":1,"2190044":1,"2190045":1,"2190047":1,"2190048":1,"2190051":1,"2190052":1,"2190053":1,"2190055":1,"2190056":1,"2190057":1,"2190058":1,"2190059":1,"2190060":1,"2190061":1,"2190062":1,"2190067":1,"2190071":1,"2190073":1,"2190076":1,"2190082":1,"2200002":1,"2200022":1,"2200023":1,"2200024":1,"2210001":1,"2210002":1,"2210003":1,"2210004":1,"2210005":1,"2210006":1,"2210007":1,"2210008":1,"2210009":1,"2210010":1,"2220015":1,"2220017":1,"2220018":1,"2220019":1,"2220022":1,"2220023":1,"2220026":1,"2220028":1,"2220029":1,"2220030":1,"2220031":1,"2220033":1,"2220034":1,"2220035":1,"2220036":1,"2220037":1,"2220038":1,"2220039":1,"2220040":1,"2220041":1,"2220043":1,"2220044":1,"2220045":1,"2220046":1,"2220047":1,"2220048":1,"2220049":1,"2220050":1,"2220051":1,"2220052":1,"2220053":1,"2220054":1,"2220055":1,"2220056":1,"2220057":1,"2220059":1,"2220060":1,"2220061":1,"2220062":1,"2220063":1,"2220064":1,"2220065":1,"2220066":1,"2220067":1,"2220071":1,"2220073":1,"2220079":1,"2220080":1,"2230001":1,"2230008":1,"2230009":1,"2230011":1,"2230013":1,"2230014":1,"2230016":1,"2230017":1,"2230018":1,"2230025":1,"2230029":1,"2230032":1,"2230033":1,"2230034":1,"2230035":1,"2230036":1,"2230037":1,"2230038":1,"2230039":1,"2230040":1,"2230041":1,"2230042":1,"2230043":1,"2230045":1,"2230046":1,"2230047":1,"2230048":1,"2230049":1,"2230050":1,"2230051":1,"2230052":1,"2230053":1,"2230055":1,"2230056":1,"2230058":1,"2230059":1,"2230060":1,"2230061":1,"2230062":1,"2230063":1,"2230064":1,"2230065":1,"2230066":1,"2230067":1,"2230068":1,"2230070":1,"2230071":1,"2230074":1,"2240002":1,"2240006":1,"2240007":1,"2240013":1,"2240021":1,"2240022":1,"2240023":1,"2240024":1,"2240025":1,"2240026":1,"2240027":1,"2240028":1,"2240029":1,"2240030":1,"2240031":1,"2240032":1,"2240033":1,"2240034":1,"2240035":1,"2240036":1,"2240037":1,"2240038":1,"2240039":1,"2240040":1,"2240041":1,"2240042":1,"2240043":1,"2240045":1,"2240047":1,"2240048":1,"2240049":1,"2240050":1,"2240051":1,"2240052":1,"2240053":1,"2240055":1,"2240056":1,"2240057":1,"2240058":1,"2240059":1,"2240060":1,"2240061":1,"2240062":1,"2240063":1,"2240064":1,"2240065":1,"2240066":1,"2240067":1,"2240068":1,"2240069":1,"2240070":1,"2240071":1,"2240073":1,"2240074":1,"2240077":1,"2240079":1,"2240080":1,"2240081":1,"2240082":1,"2240084":1,"2240085":1,"2240086":1,"2240088":1,"2240091":1,"2240094":1,"2240096":1,"2240097":1,"2240098":1,"2240099":1,"2240100":1,"2240101":1,"2240103":1,"2250002":1,"2250003":1,"2250004":1,"2250005":1,"2250006":1,"2250007":1,"2250008":1,"2250009":1,"2250010":1,"2250011":1,"2250012":1,"2250014":1,"2250017":1,"2250018":1,"2250019":1,"2250020":1,"2250021":1,"2250022":1,"2250023":1,"2250024":1,"2250025":1,"2250026":1,"2250027":1,"2250028":1,"2250029":1,"2250030":1,"2250031":1,"2250032":1,"2250033":1,"2250034":1,"2250035":1,"2250036":1,"2250037":1,"2250038":1,"2250039":1,"2250040":1,"2250041":1,"2250042":1,"2250043":1,"2250044":1,"2250045":1,"2250046":1,"2250047":1,"2250048":1,"2250049":1,"2250050":1,"2250053":1,"2250054":1,"2250055":1,"2250056":1,"2250057":1,"2250058":1,"2250059":1,"2250060":1,"2250062":1,"2250063":1,"2250064":1,"2250065":1,"2250066":1,"2250067":1,"2250068":1,"2250070":1,"2250071":1,"2250072":1,"2250073":1,"2250074":1,"2250075":1,"2250079":1,"2250085":1,"2250086":1,"2250087":1,"2250089":1,"2250091":1,"2250092":1,"2250093":1,"2250094":1,"2250095":1,"2250096":1,"2250100":1,"2250101":1,"2260001":1,"2260002":1,"2260003":1,"2260004":1,"2260005":1,"2260007":1,"2260009":1,"2260010":1,"2260011":1,"2260012":1,"2260013":1,"2260014":1,"2260016":1,"2260017":1,"2260018":1,"2260019":1,"2260020":1,"2260021":1,"2260022":1,"2260023":1,"2260024":1,"2260025":1,"2260026":1,"2260027":1,"2260028":1,"2260029":1,"2260030":1,"2260031":1,"2260032":1,"2260033":1,"2260034":1,"2260035":1,"2260036":1,"2260037":1,"2260038":1,"2260039":1,"2260040":1,"2260041":1,"2260042":1,"2260043":1,"2260044":1,"2260045":1,"2260046":1,"2260047":1,"2260048":1,"2260049":1,"2260050":1,"2260051":1,"2260052":1,"2260053":1,"2260055":1,"2260056":1,"2260057":1,"2260058":1,"2260059":1,"2260060":1,"2260061":1,"2260062":1,"2260063":1,"2260064":1,"2260065":1,"2260066":1,"2260067":1,"2260069":1,"2260070":1,"2260071":1,"2260072":1,"2260073":1,"2260074":1,"2260075":1,"2260076":1,"2260077":1,"2260078":1,"2260079":1,"2260080":1,"2260081":1,"2260082":1,"2260083":1,"2260084":1,"2260085":1,"2260093":1,"2260094":1,"2260095":1,"2260096":1,"2260097":1,"2260098":1,"2260100":1,"2260101":1,"2260102":1,"2260104":1,"2260105":1,"2260106":1,"2260107":1,"2260111":1,"2260112":1,"2260113":1,"2260114":1,"2260115":1,"2260116":1,"2260117":1,"2260119":1,"2260121":1,"2260122":1,"2260123":1};
 
-    var defaultVotes = {
-      q1: { "매우 만족": 0, "만족": 0, "보통": 0, "아쉬움": 0 },
-      q2: { "AI & 미래기술": 0, "조직문화 & 리더십": 0, "직무 역량 강화": 0 },
-      q3: { "적극 참여": 0, "검토 후 결정": 0 }
-    };
+    var q1Options = [
+      "1) 핵심인재 양성 - 교육파견 및 학위과정 지원",
+      "2) 핵심인재 양성 - 역량강화 프로젝트",
+      "3) 리더십 교육 - 신입사원 교육, 신임 보직자 교육 등 리더십 교육",
+      "4) 직무교육 - 경력개발 프로그램",
+      "5) 직무교육 - 외부 직무심화교육, 학습동아리 등 전문교육",
+      "6) 직무교육 - 사내강사 교육, 지사 전문역량 향상교육 등 양성교육",
+      "7) 조직문화 - 동료 멘토링, 협업 워크숍 등 협업 활동",
+      "8) 조직문화 - 가족 체험활동, 미혼직원 프로그램 등 가족친화 활동",
+      "9) 조직문화 - 자기개발 프로그램(외국어, 북러닝, 워케이션 등)"
+    ];
+
+    var q1ShortLabels = [
+      "1) 핵심인재-파견/학위",
+      "2) 핵심인재-역량프로젝트",
+      "3) 리더십-신입/신임보직",
+      "4) 직무-경력개발",
+      "5) 직무-외부심화/동아리",
+      "6) 직무-사내강사/지사역량",
+      "7) 조직문화-협업활동",
+      "8) 조직문화-가족친화",
+      "9) 조직문화-자기개발"
+    ];
+
+    var q2Options = [
+      "1) 핵심인재 양성",
+      "2) 리더십 교육",
+      "3) 직무교육",
+      "4) 조직문화"
+    ];
 
     var pollData = {
       votedEmps: {},
-      votes: JSON.parse(JSON.stringify(defaultVotes)),
-      deptVotes: {}
+      q1Counts: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      q2Counts: [0, 0, 0, 0]
     };
 
-    function initDB(data) {
-      empDB = {};
-      deptTotals = {};
-      Object.keys(data).forEach(function(empId) {
-        var cleanEmp = String(empId).replace(/[^0-9]/g, "").trim();
-        var dept = String(data[empId]).trim();
-        if (cleanEmp && dept) {
-          empDB[cleanEmp] = dept;
-          deptTotals[dept] = (deptTotals[dept] || 0) + 1;
+    function getEffectiveApiKey() {
+      if (FIREBASE_API_KEY && FIREBASE_API_KEY !== "여기에_Firebase_웹_API_키_입력") {
+        return FIREBASE_API_KEY.trim();
+      }
+      var saved = localStorage.getItem("kra_festa_fb_apikey");
+      if (saved) return saved.trim();
+      var typed = document.getElementById("adminApiKeyInput").value.trim();
+      if (typed) {
+        localStorage.setItem("kra_festa_fb_apikey", typed);
+        return typed;
+      }
+      return "";
+    }
+
+    function initAdminUI() {
+      var hasConfiguredKey = (FIREBASE_API_KEY && FIREBASE_API_KEY !== "여기에_Firebase_웹_API_키_입력") || localStorage.getItem("kra_festa_fb_apikey");
+      if (!hasConfiguredKey) {
+        document.getElementById("apiKeyInputWrap").classList.remove("hidden");
+      }
+      var savedToken = sessionStorage.getItem("kra_festa_id_token");
+      var savedRefresh = sessionStorage.getItem("kra_festa_refresh_token");
+      if (savedToken) {
+        adminIdToken = savedToken;
+        adminRefreshToken = savedRefresh;
+        unlockAdminDashboard();
+      }
+    }
+
+    async function adminLogin() {
+      var apiKey = getEffectiveApiKey();
+      var email = document.getElementById("adminEmailInput").value.trim();
+      var password = document.getElementById("adminPwInput").value;
+      var msgEl = document.getElementById("adminLoginMsg");
+      var btn = document.getElementById("adminLoginBtn");
+
+      msgEl.classList.add("hidden");
+
+      if (!apiKey) {
+        document.getElementById("apiKeyInputWrap").classList.remove("hidden");
+        msgEl.innerText = "Firebase 프로젝트 설정의 '웹 API 키'를 먼저 입력해주세요.";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+      if (!email || !password) {
+        msgEl.innerText = "관리자 이메일과 비밀번호를 모두 입력해주세요.";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "인증 확인 중...";
+
+      try {
+        var res = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(apiKey), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
+        });
+        var data = await res.json();
+        if (!res.ok) {
+          throw new Error((data.error && data.error.message) || "로그인 실패");
         }
-      });
-      document.getElementById("totalEmpCount").innerText = Object.keys(empDB).length.toLocaleString() + "명";
-      updateDashboard();
+        adminIdToken = data.idToken;
+        adminRefreshToken = data.refreshToken;
+        sessionStorage.setItem("kra_festa_id_token", adminIdToken);
+        sessionStorage.setItem("kra_festa_refresh_token", adminRefreshToken);
+        document.getElementById("adminPwInput").value = "";
+        unlockAdminDashboard();
+      } catch (err) {
+        msgEl.innerText = "인증 실패: 이메일 또는 비밀번호를 확인해주세요. (" + err.message + ")";
+        msgEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "관리자 로그인 및 결과 조회";
+      }
+    }
+
+    async function refreshAdminToken() {
+      var apiKey = getEffectiveApiKey();
+      if (!apiKey || !adminRefreshToken) return false;
+      try {
+        var res = await fetch("https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(apiKey), {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(adminRefreshToken)
+        });
+        if (!res.ok) return false;
+        var data = await res.json();
+        adminIdToken = data.id_token;
+        adminRefreshToken = data.refresh_token;
+        sessionStorage.setItem("kra_festa_id_token", adminIdToken);
+        sessionStorage.setItem("kra_festa_refresh_token", adminRefreshToken);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function unlockAdminDashboard() {
+      document.getElementById("adminLockBox").classList.add("hidden");
+      document.getElementById("adminDashboardContent").classList.remove("hidden");
+      document.getElementById("headerCsvBtn").classList.remove("hidden");
+      initCharts();
+      syncAdminDashboard();
+      if (syncTimer) clearInterval(syncTimer);
+      syncTimer = setInterval(syncAdminDashboard, 3000);
+    }
+
+    function adminLogout() {
+      adminIdToken = null;
+      adminRefreshToken = null;
+      sessionStorage.removeItem("kra_festa_id_token");
+      sessionStorage.removeItem("kra_festa_refresh_token");
+      if (syncTimer) clearInterval(syncTimer);
+      document.getElementById("adminDashboardContent").classList.add("hidden");
+      document.getElementById("headerCsvBtn").classList.add("hidden");
+      document.getElementById("adminLockBox").classList.remove("hidden");
     }
 
     function initCharts() {
       if (typeof Chart === "undefined") return;
       var canvas1 = document.getElementById("chartQ1");
       var canvas2 = document.getElementById("chartQ2");
-      var canvas3 = document.getElementById("chartQ3");
 
       if (canvas1 && !chart1) {
         chart1 = new Chart(canvas1.getContext("2d"), {
           type: "bar",
           data: {
-            labels: Object.keys(defaultVotes.q1),
+            labels: q1ShortLabels,
             datasets: [{
-              data: [0, 0, 0, 0],
-              backgroundColor: ["#6366f1", "#818cf8", "#cbd5e1", "#f87171"],
-              borderRadius: 6
-            }]
-          },
-          options: {
-            animation: false,
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-          }
-        });
-      }
-
-      if (canvas2 && !chart2) {
-        chart2 = new Chart(canvas2.getContext("2d"), {
-          type: "doughnut",
-          data: {
-            labels: Object.keys(defaultVotes.q2),
-            datasets: [{
-              data: [0, 0, 0],
-              backgroundColor: ["#10b981", "#3b82f6", "#f59e0b"]
-            }]
-          },
-          options: {
-            animation: false,
-            responsive: true,
-            maintainAspectRatio: false
-          }
-        });
-      }
-
-      if (canvas3 && !chart3) {
-        chart3 = new Chart(canvas3.getContext("2d"), {
-          type: "bar",
-          data: {
-            labels: Object.keys(defaultVotes.q3),
-            datasets: [{
-              data: [0, 0],
-              backgroundColor: ["#10b981", "#f59e0b"],
-              borderRadius: 6
+              data: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+              backgroundColor: [
+                "#4f46e5", "#6366f1",
+                "#0ea5e9",
+                "#10b981", "#34d399", "#059669",
+                "#f59e0b", "#fbbf24", "#d97706"
+              ],
+              borderRadius: 5
             }]
           },
           options: {
@@ -311,7 +422,31 @@
             responsive: true,
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
-            scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            scales: {
+              x: { beginAtZero: true, ticks: { stepSize: 1 } },
+              y: { ticks: { font: { size: 11 } } }
+            }
+          }
+        });
+      }
+
+      if (canvas2 && !chart2) {
+        chart2 = new Chart(canvas2.getContext("2d"), {
+          type: "doughnut",
+          data: {
+            labels: q2Options,
+            datasets: [{
+              data: [0, 0, 0, 0],
+              backgroundColor: ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b"]
+            }]
+          },
+          options: {
+            animation: false,
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "bottom", labels: { font: { size: 11 } } }
+            }
           }
         });
       }
@@ -319,70 +454,63 @@
 
     function updateDashboard() {
       var totalVoted = Object.keys(pollData.votedEmps || {}).length;
-      var totalEmp = Object.keys(empDB).length || 1233;
       document.getElementById("totalVotes").innerText = totalVoted.toLocaleString() + "명";
-      document.getElementById("totalRate").innerText = ((totalVoted / totalEmp) * 100).toFixed(1) + "%";
 
       initCharts();
 
       if (chart1) {
-        chart1.data.datasets[0].data = Object.values(pollData.votes.q1);
+        chart1.data.datasets[0].data = pollData.q1Counts;
         chart1.update("none");
       }
       if (chart2) {
-        chart2.data.datasets[0].data = Object.values(pollData.votes.q2);
+        chart2.data.datasets[0].data = pollData.q2Counts;
         chart2.update("none");
       }
-      if (chart3) {
-        chart3.data.datasets[0].data = Object.values(pollData.votes.q3);
-        chart3.update("none");
-      }
-
-      renderDeptTable();
     }
 
-    async function syncFromCloud() {
-      var statusEl = document.getElementById("syncStatus");
+    async function syncAdminDashboard() {
+      if (!adminIdToken) return;
       try {
-        var res = await fetch(RECORDS_ENDPOINT + "?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) {
-          if (res.status === 401 || res.status === 403) {
-            statusEl.innerText = "⚠️ Firebase 규칙(Rules)에서 .read / .write를 true로 설정해주세요!";
-            statusEl.className = "text-xs text-red-300 font-bold";
+        var res = await fetch(RECORDS_ENDPOINT + "?auth=" + encodeURIComponent(adminIdToken) + "&t=" + Date.now(), { cache: "no-store" });
+        if (res.status === 401) {
+          var refreshed = await refreshAdminToken();
+          if (refreshed) {
+            res = await fetch(RECORDS_ENDPOINT + "?auth=" + encodeURIComponent(adminIdToken) + "&t=" + Date.now(), { cache: "no-store" });
+          } else {
+            adminLogout();
+            alert("관리자 세션이 만료되었습니다. 다시 로그인해주세요.");
             return;
           }
-          throw new Error("HTTP " + res.status);
         }
+        if (!res.ok) throw new Error("HTTP " + res.status);
+
         var records = await res.json();
-        statusEl.innerText = "● 클라우드 실시간 DB 연결 완료 (모든 기기 통합 집계중)";
-        statusEl.className = "text-xs text-emerald-300 font-semibold";
+        latestRecords = (records && typeof records === "object") ? records : {};
 
         var newVotedEmps = {};
-        var newVotes = JSON.parse(JSON.stringify(defaultVotes));
-        var newDeptVotes = {};
+        var newQ1Counts = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+        var newQ2Counts = [0, 0, 0, 0];
 
-        if (records && typeof records === "object") {
-          Object.keys(records).forEach(function(empId) {
-            var r = records[empId];
-            if (r && r.q1 && r.q2 && r.q3) {
-              newVotedEmps[empId] = true;
-              if (newVotes.q1[r.q1] !== undefined) newVotes.q1[r.q1]++;
-              if (newVotes.q2[r.q2] !== undefined) newVotes.q2[r.q2]++;
-              if (newVotes.q3[r.q3] !== undefined) newVotes.q3[r.q3]++;
-              var dept = r.dept || empDB[empId] || "기타";
-              newDeptVotes[dept] = (newDeptVotes[dept] || 0) + 1;
-            }
-          });
-        }
+        Object.keys(latestRecords).forEach(function(empId) {
+          var r = latestRecords[empId];
+          if (r && r.q1 && r.q2) {
+            newVotedEmps[empId] = true;
+            var q1Arr = Array.isArray(r.q1) ? r.q1 : [r.q1];
+            q1Arr.forEach(function(ans) {
+              var idx1 = q1Options.indexOf(ans);
+              if (idx1 !== -1) newQ1Counts[idx1]++;
+            });
+            var idx2 = q2Options.indexOf(r.q2);
+            if (idx2 !== -1) newQ2Counts[idx2]++;
+          }
+        });
 
         pollData.votedEmps = newVotedEmps;
-        pollData.votes = newVotes;
-        pollData.deptVotes = newDeptVotes;
+        pollData.q1Counts = newQ1Counts;
+        pollData.q2Counts = newQ2Counts;
         updateDashboard();
       } catch (err) {
-        console.error("동기화 오류:", err);
-        statusEl.innerText = "⚠️ 클라우드 연결 재시도 중... (" + err.message + ")";
-        statusEl.className = "text-xs text-amber-300 font-semibold";
+        console.error("관리자 집계 조회 오류:", err);
       }
     }
 
@@ -398,34 +526,43 @@
         return;
       }
 
-      if (pollData.votedEmps && pollData.votedEmps[cleanId]) {
-        statusEl.className = "text-xs mt-2 font-medium text-amber-600";
-        statusEl.innerText = "⚠️ 이미 설문에 참여한 사원번호입니다.";
-        formEl.classList.add("opacity-50", "pointer-events-none");
-        currentVerifiedEmp = null;
-        checkSubmitEnable();
-        return;
-      }
-
       if (empDB[cleanId]) {
         currentVerifiedEmp = cleanId;
-        var dept = empDB[cleanId];
         statusEl.className = "text-xs mt-2 font-bold text-emerald-600";
-        statusEl.innerText = "✅ 인증 완료: " + dept + " 소속";
+        statusEl.innerText = "✅ 사원번호 인증 완료! 아래 설문 문항에 응답해주세요.";
         formEl.classList.remove("opacity-50", "pointer-events-none");
       } else {
         statusEl.className = "text-xs mt-2 font-medium text-red-500";
-        statusEl.innerText = "❌ 명단에 없는 사원번호입니다.";
+        statusEl.innerText = "❌ 등록되지 않은 사원번호입니다.";
         formEl.classList.add("opacity-50", "pointer-events-none");
         currentVerifiedEmp = null;
       }
       checkSubmitEnable();
     }
 
-    // data-q 및 data-val 기반 정확한 선택 상태 유지
-    function selectOption(q, val) {
-      selectedAnswers[q] = val;
-      var buttons = document.querySelectorAll('.option-btn[data-q="' + q + '"]');
+    // 1번 문항: 최소 1개 ~ 최대 3개 복수선택 토글
+    function toggleQ1Option(btn) {
+      var val = btn.getAttribute("data-val");
+      var idx = selectedQ1.indexOf(val);
+      if (idx > -1) {
+        selectedQ1.splice(idx, 1);
+        btn.classList.remove("selected");
+      } else {
+        if (selectedQ1.length >= 3) {
+          alert("1번 문항은 최대 3개까지만 선택할 수 있습니다.");
+          return;
+        }
+        selectedQ1.push(val);
+        btn.classList.add("selected");
+      }
+      document.getElementById("q1CountBadge").innerText = selectedQ1.length + " / 3개";
+      checkSubmitEnable();
+    }
+
+    // 2번 문항: 단일선택
+    function selectQ2Option(val) {
+      selectedQ2 = val;
+      var buttons = document.querySelectorAll('.option-btn[data-q="q2"]');
       buttons.forEach(function(btn) {
         if (btn.getAttribute("data-val") === val) {
           btn.classList.add("selected");
@@ -438,48 +575,51 @@
 
     function checkSubmitEnable() {
       var btn = document.getElementById("submitBtn");
-      btn.disabled = !(currentVerifiedEmp && selectedAnswers.q1 && selectedAnswers.q2 && selectedAnswers.q3);
+      var q3Val = document.getElementById("q3Input").value.trim();
+      btn.disabled = !(currentVerifiedEmp && selectedQ1.length >= 1 && selectedQ1.length <= 3 && selectedQ2 && q3Val.length > 0);
     }
 
     async function submitSurvey() {
       if (!currentVerifiedEmp) return;
+      var q3Text = document.getElementById("q3Input").value.trim();
+      if (selectedQ1.length < 1 || selectedQ1.length > 3 || !selectedQ2 || !q3Text) {
+        alert("모든 문항(1~3번)을 빠짐없이 작성해 주세요.");
+        return;
+      }
+
       var empId = currentVerifiedEmp;
-      var dept = empDB[empId] || "기타/현장참가";
       var submitBtn = document.getElementById("submitBtn");
       submitBtn.disabled = true;
-      submitBtn.innerText = "서버에 저장 중...";
+      submitBtn.innerText = "보안 서버에 저장 중...";
 
-      var singleRecordUrl = FIREBASE_DB_URL + "/festa2026_records/" + empId + ".json";
+      var singleRecordUrl = FIREBASE_DB_URL + "/festa2026_records_kra/" + empId + ".json";
 
       try {
-        var checkRes = await fetch(singleRecordUrl + "?t=" + Date.now(), { cache: "no-store" });
-        var existing = await checkRes.json();
-        if (existing) {
-          alert("⚠️ 이미 참여가 완료된 사원번호입니다.");
-          resetForm();
-          await syncFromCloud();
-          return;
-        }
-
+        // Firebase 규칙(!data.exists())에 의해 최초 1회만 저장되고 중복 사번은 401로 자동 차단됨
         var putRes = await fetch(singleRecordUrl, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            dept: dept,
-            q1: selectedAnswers.q1,
-            q2: selectedAnswers.q2,
-            q3: selectedAnswers.q3,
-            timestamp: Date.now()
+            q1: selectedQ1,
+            q2: selectedQ2,
+            q3: q3Text,
+            timestamp: new Date().toLocaleString("ko-KR")
           })
         });
 
-        if (!putRes.ok) {
-          throw new Error("저장 거부됨 (HTTP " + putRes.status + ")");
+        if (putRes.status === 401 || putRes.status === 403) {
+          alert("⚠️ 이미 설문에 참여하신 사원번호입니다. (1인 1회 참여 제한)");
+          resetForm();
+          return;
         }
 
-        alert("✅ 설문 제출이 완료되었습니다. 감사합니다!");
+        if (!putRes.ok) {
+          throw new Error("저장 오류 (HTTP " + putRes.status + ")");
+        }
+
+        alert("✅ 설문 제출이 완료되었습니다. 소중한 의견 감사합니다!");
         resetForm();
-        await syncFromCloud();
+        if (adminIdToken) await syncAdminDashboard();
       } catch (err) {
         alert("❌ 저장 실패: " + err.message);
         submitBtn.disabled = false;
@@ -493,7 +633,10 @@
       document.getElementById("empStatus").innerText = "사원번호를 입력하고 인증 버튼을 눌러주세요.";
       document.getElementById("surveyForm").classList.add("opacity-50", "pointer-events-none");
       document.getElementById("submitBtn").innerText = "설문 최종 제출하기";
-      selectedAnswers = { q1: null, q2: null, q3: null };
+      document.getElementById("q3Input").value = "";
+      document.getElementById("q1CountBadge").innerText = "0 / 3개";
+      selectedQ1 = [];
+      selectedQ2 = null;
       currentVerifiedEmp = null;
       document.querySelectorAll(".option-btn").forEach(function(btn) {
         btn.classList.remove("selected");
@@ -501,77 +644,27 @@
       checkSubmitEnable();
     }
 
-    function renderDeptTable() {
-      var filter = document.getElementById("deptSearch").value.toLowerCase();
-      var tbody = document.getElementById("deptTableBody");
-      tbody.innerHTML = "";
-      Object.keys(deptTotals).forEach(function(dept) {
-        if (dept.toLowerCase().includes(filter)) {
-          var total = deptTotals[dept];
-          var voted = pollData.deptVotes[dept] || 0;
-          var rate = ((voted / total) * 100).toFixed(1);
-          var tr = document.createElement("tr");
-          tr.className = "hover:bg-slate-50 transition";
-          tr.innerHTML = '<td class="p-3 font-medium text-slate-800">' + dept + '</td><td class="p-3 text-center text-slate-500">' + total + '</td><td class="p-3 text-center font-semibold text-indigo-600">' + voted + '</td><td class="p-3 text-right font-bold text-slate-900">' + rate + '%</td>';
-          tbody.appendChild(tr);
-        }
-      });
-    }
-
-    function switchTab(tab) {
-      if (tab === "results") {
-        document.getElementById("tabResults").classList.remove("hidden");
-        document.getElementById("tabDept").classList.add("hidden");
-        document.getElementById("tab1Btn").className = "text-xs font-bold px-3 py-1.5 rounded-lg bg-white shadow-sm text-indigo-900 transition";
-        document.getElementById("tab2Btn").className = "text-xs font-bold px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 transition";
-      } else {
-        document.getElementById("tabResults").classList.add("hidden");
-        document.getElementById("tabDept").classList.remove("hidden");
-        document.getElementById("tab2Btn").className = "text-xs font-bold px-3 py-1.5 rounded-lg bg-white shadow-sm text-indigo-900 transition";
-        document.getElementById("tab1Btn").className = "text-xs font-bold px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 transition";
-      }
-    }
-
-    document.getElementById("excelUpload").addEventListener("change", function(e) {
-      var file = e.target.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function(evt) {
-        var data = new Uint8Array(evt.target.result);
-        var workbook = XLSX.read(data, { type: "array" });
-        var firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-        var rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
-        var newDB = {};
-        rows.forEach(function(row, idx) {
-          if (idx > 0 && row[0] && row[1]) {
-            var empId = String(row[0]).replace(/[^0-9]/g, "").trim();
-            var deptName = String(row[1]).trim();
-            if (empId && deptName) { newDB[empId] = deptName; }
-          }
-        });
-        if (Object.keys(newDB).length > 0) {
-          initDB(newDB);
-          alert("사원 DB가 업데이트되었습니다!");
-        } else {
-          alert("올바른 양식(A열: 사원번호, B열: 부서명)을 업로드해 주세요.");
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    });
-
+    // 결과 CSV 다운로드 (관리자 로그인 상태에서만 실행 가능)
     function exportCSV() {
-      var csvStr = "\uFEFF부서명,정원,투표자수,참여율(%)\n";
-      Object.keys(deptTotals).forEach(function(dept) {
-        var total = deptTotals[dept];
-        var voted = pollData.deptVotes[dept] || 0;
-        var rate = ((voted / total) * 100).toFixed(1);
-        csvStr += '"' + dept + '",' + total + ',' + voted + ',' + rate + '\n';
+      if (!adminIdToken) {
+        alert("관리자 로그인 후 다운로드할 수 있습니다.");
+        return;
+      }
+      var csvStr = "\uFEFF사원번호,제출일시,1번_만족프로그램(복수),2번_강화희망분야,3번_운영방향의견\n";
+      Object.keys(latestRecords).forEach(function(empId) {
+        var r = latestRecords[empId];
+        if (!r) return;
+        var q1Str = Array.isArray(r.q1) ? r.q1.join(" / ") : (r.q1 || "");
+        var q2Str = r.q2 || "";
+        var q3Str = String(r.q3 || "").replace(/"/g, '""').replace(/\r?\n/g, " ");
+        var timeStr = r.timestamp || "";
+        csvStr += `"${empId}","${timeStr}","${q1Str}","${q2Str}","${q3Str}"\n`;
       });
       var blob = new Blob([csvStr], { type: "text/csv;charset=utf-8;" });
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url;
-      a.download = "2026_인재개발페스타_설문결과.csv";
+      a.download = "2026년_KRA_인재개발_페스타_설문_결과.csv";
       a.click();
     }
 
@@ -586,9 +679,7 @@
       document.getElementById("qrModal").classList.add("hidden");
     }
 
-    initDB(empDB);
-    syncFromCloud();
-    setInterval(syncFromCloud, 2500);
+    initAdminUI();
   </script>
 </body>
 </html>
