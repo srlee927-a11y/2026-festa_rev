@@ -151,10 +151,6 @@
         </p>
 
         <div class="w-full max-w-xs mt-6 space-y-2.5 text-left bg-slate-50 p-4 rounded-2xl border border-slate-200">
-          <div id="apiKeyInputWrap" class="hidden">
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Firebase 웹 API 키 (최초 1회 입력)</label>
-            <input type="text" id="adminApiKeyInput" placeholder="AIzaSy..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono">
-          </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">관리자 이메일</label>
             <input type="email" id="adminEmailInput" onkeydown="if(event.key==='Enter') adminLogin()" placeholder="admin@kra.co.kr" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -220,10 +216,9 @@
   </div>
 
   <script>
-    var APP_VERSION = "v8";
+    var APP_VERSION = "v9";
     var FIREBASE_DB_URL = "https://fest-ac94a-default-rtdb.firebaseio.com";
-    // ▼ Firebase 프로젝트 설정 > 일반 > 웹 API 키를 아래에 입력하세요 (미입력 시 로그인창에서 직접 입력 가능)
-    var FIREBASE_API_KEY = "여기에_Firebase_웹_API_키_입력";
+    var FIREBASE_API_KEY = "AIzaSyAGWn68zaczfk0o-jeQRYhPNYZpnQGpyac";
     var RECORDS_ENDPOINT = FIREBASE_DB_URL + "/festa2026_records_kra.json";
 
     var chart1 = null;
@@ -276,25 +271,7 @@
       q2Counts: [0, 0, 0, 0]
     };
 
-    function getEffectiveApiKey() {
-      if (FIREBASE_API_KEY && FIREBASE_API_KEY !== "여기에_Firebase_웹_API_키_입력") {
-        return FIREBASE_API_KEY.trim();
-      }
-      var saved = localStorage.getItem("kra_festa_fb_apikey");
-      if (saved) return saved.trim();
-      var typed = document.getElementById("adminApiKeyInput").value.trim();
-      if (typed) {
-        localStorage.setItem("kra_festa_fb_apikey", typed);
-        return typed;
-      }
-      return "";
-    }
-
     function initAdminUI() {
-      var hasConfiguredKey = (FIREBASE_API_KEY && FIREBASE_API_KEY !== "여기에_Firebase_웹_API_키_입력") || localStorage.getItem("kra_festa_fb_apikey");
-      if (!hasConfiguredKey) {
-        document.getElementById("apiKeyInputWrap").classList.remove("hidden");
-      }
       var savedToken = sessionStorage.getItem("kra_festa_id_token");
       var savedRefresh = sessionStorage.getItem("kra_festa_refresh_token");
       if (savedToken) {
@@ -305,7 +282,6 @@
     }
 
     async function adminLogin() {
-      var apiKey = getEffectiveApiKey();
       var email = document.getElementById("adminEmailInput").value.trim();
       var password = document.getElementById("adminPwInput").value;
       var msgEl = document.getElementById("adminLoginMsg");
@@ -313,12 +289,6 @@
 
       msgEl.classList.add("hidden");
 
-      if (!apiKey) {
-        document.getElementById("apiKeyInputWrap").classList.remove("hidden");
-        msgEl.innerText = "Firebase 프로젝트 설정의 '웹 API 키'를 먼저 입력해주세요.";
-        msgEl.classList.remove("hidden");
-        return;
-      }
       if (!email || !password) {
         msgEl.innerText = "관리자 이메일과 비밀번호를 모두 입력해주세요.";
         msgEl.classList.remove("hidden");
@@ -329,7 +299,7 @@
       btn.innerText = "인증 확인 중...";
 
       try {
-        var res = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(apiKey), {
+        var res = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(FIREBASE_API_KEY), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
@@ -354,10 +324,9 @@
     }
 
     async function refreshAdminToken() {
-      var apiKey = getEffectiveApiKey();
-      if (!apiKey || !adminRefreshToken) return false;
+      if (!adminRefreshToken) return false;
       try {
-        var res = await fetch("https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(apiKey), {
+        var res = await fetch("https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(FIREBASE_API_KEY), {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(adminRefreshToken)
